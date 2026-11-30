@@ -6147,7 +6147,16 @@
                                 "AUTHOR_SUSPENDED",
                                 "AUTHOR_UPDATED",
                                 "AUTHOR_TRUST_LEVEL_CHANGED",
-                                "AUTHOR_ACTION"
+                                "AUTHOR_ACTION",
+                                "CAMPAIGN_PAUSED",
+                                "CAMPAIGN_RESUMED",
+                                "BRAND_BLOCKED",
+                                "BRAND_ENABLED",
+                                "CAMPAIGN_CLUSTER_NEW",
+                                "CAMPAIGN_CLUSTER_ALLOWED",
+                                "CAMPAIGN_CLUSTER_REJECTED",
+                                "CAMPAIGN_NEW_BRAND_NAME",
+                                "CAMPAIGN_NEW_WEBSITE"
                               ]
                             }
                           },
@@ -6305,7 +6314,16 @@
                         "AUTHOR_SUSPENDED",
                         "AUTHOR_UPDATED",
                         "AUTHOR_TRUST_LEVEL_CHANGED",
-                        "AUTHOR_ACTION"
+                        "AUTHOR_ACTION",
+                        "CAMPAIGN_PAUSED",
+                        "CAMPAIGN_RESUMED",
+                        "BRAND_BLOCKED",
+                        "BRAND_ENABLED",
+                        "CAMPAIGN_CLUSTER_NEW",
+                        "CAMPAIGN_CLUSTER_ALLOWED",
+                        "CAMPAIGN_CLUSTER_REJECTED",
+                        "CAMPAIGN_NEW_BRAND_NAME",
+                        "CAMPAIGN_NEW_WEBSITE"
                       ]
                     },
                     "description": "Event types this webhook subscribes to. One webhook URL receives all events you list here."
@@ -6372,7 +6390,16 @@
                           "AUTHOR_SUSPENDED",
                           "AUTHOR_UPDATED",
                           "AUTHOR_TRUST_LEVEL_CHANGED",
-                          "AUTHOR_ACTION"
+                          "AUTHOR_ACTION",
+                          "CAMPAIGN_PAUSED",
+                          "CAMPAIGN_RESUMED",
+                          "BRAND_BLOCKED",
+                          "BRAND_ENABLED",
+                          "CAMPAIGN_CLUSTER_NEW",
+                          "CAMPAIGN_CLUSTER_ALLOWED",
+                          "CAMPAIGN_CLUSTER_REJECTED",
+                          "CAMPAIGN_NEW_BRAND_NAME",
+                          "CAMPAIGN_NEW_WEBSITE"
                         ]
                       }
                     },
@@ -6525,7 +6552,16 @@
                           "AUTHOR_SUSPENDED",
                           "AUTHOR_UPDATED",
                           "AUTHOR_TRUST_LEVEL_CHANGED",
-                          "AUTHOR_ACTION"
+                          "AUTHOR_ACTION",
+                          "CAMPAIGN_PAUSED",
+                          "CAMPAIGN_RESUMED",
+                          "BRAND_BLOCKED",
+                          "BRAND_ENABLED",
+                          "CAMPAIGN_CLUSTER_NEW",
+                          "CAMPAIGN_CLUSTER_ALLOWED",
+                          "CAMPAIGN_CLUSTER_REJECTED",
+                          "CAMPAIGN_NEW_BRAND_NAME",
+                          "CAMPAIGN_NEW_WEBSITE"
                         ]
                       }
                     },
@@ -6672,7 +6708,16 @@
                         "AUTHOR_SUSPENDED",
                         "AUTHOR_UPDATED",
                         "AUTHOR_TRUST_LEVEL_CHANGED",
-                        "AUTHOR_ACTION"
+                        "AUTHOR_ACTION",
+                        "CAMPAIGN_PAUSED",
+                        "CAMPAIGN_RESUMED",
+                        "BRAND_BLOCKED",
+                        "BRAND_ENABLED",
+                        "CAMPAIGN_CLUSTER_NEW",
+                        "CAMPAIGN_CLUSTER_ALLOWED",
+                        "CAMPAIGN_CLUSTER_REJECTED",
+                        "CAMPAIGN_NEW_BRAND_NAME",
+                        "CAMPAIGN_NEW_WEBSITE"
                       ]
                     },
                     "description": "Event types this webhook subscribes to. One webhook URL receives all events you list here."
@@ -6726,7 +6771,16 @@
                           "AUTHOR_SUSPENDED",
                           "AUTHOR_UPDATED",
                           "AUTHOR_TRUST_LEVEL_CHANGED",
-                          "AUTHOR_ACTION"
+                          "AUTHOR_ACTION",
+                          "CAMPAIGN_PAUSED",
+                          "CAMPAIGN_RESUMED",
+                          "BRAND_BLOCKED",
+                          "BRAND_ENABLED",
+                          "CAMPAIGN_CLUSTER_NEW",
+                          "CAMPAIGN_CLUSTER_ALLOWED",
+                          "CAMPAIGN_CLUSTER_REJECTED",
+                          "CAMPAIGN_NEW_BRAND_NAME",
+                          "CAMPAIGN_NEW_WEBSITE"
                         ]
                       }
                     },
@@ -18993,6 +19047,1066 @@
           }
         }
       },
+      "CampaignPausedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable event ID. Use this to dedupe retries.",
+            "example": "evt_clxxx..."
+          },
+          "type": {
+            "type": "string",
+            "const": "campaign.paused",
+            "description": "The event type.",
+            "example": "campaign.paused"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "v2",
+            "example": "v2"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "ISO 8601 timestamp of when the event was emitted."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/PublicCampaign"
+              }
+            },
+            "required": [
+              "object"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "api_version",
+          "created",
+          "data"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "id": "evt_clx9f2k0a0001abcd1234",
+          "type": "campaign.paused",
+          "api_version": "v2",
+          "created": "2026-05-08T12:34:56.789Z",
+          "data": {
+            "object": {
+              "id": "CD4MK7R",
+              "brandId": "BX2PL9Q",
+              "accountId": "acct_123",
+              "subAccountId": null,
+              "name": "Appointment reminders",
+              "useCase": "CUSTOMER_CARE",
+              "description": "Appointment reminders for patients of Marlowe Dental Care.",
+              "registeredBrandNames": [
+                "Marlowe Dental Care"
+              ],
+              "websites": [
+                "marlowedental.example"
+              ],
+              "sampleMessages": [
+                "Marlowe Dental Care: your appointment is tomorrow at 10:00. Reply STOP to opt out."
+              ],
+              "declared": {
+                "links": true,
+                "phoneNumbers": false,
+                "lending": false,
+                "ageGated": false
+              },
+              "status": "paused",
+              "createdAt": "2026-11-01T09:00:00.000Z",
+              "updatedAt": "2026-11-30T12:00:00.000Z"
+            }
+          }
+        }
+      },
+      "PublicCampaign": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Your ID for the campaign."
+          },
+          "brandId": {
+            "description": "Your ID for the brand that owns the campaign.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "accountId": {
+            "description": "The ID of the account.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subAccountId": {
+            "description": "The ID of the sub-account.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The name of the campaign.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "useCase": {
+            "description": "The registered use case.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "description": "What the campaign is for, as registered.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registeredBrandNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The brand names in the registration."
+          },
+          "websites": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The websites in the registration."
+          },
+          "sampleMessages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The sample messages in the registration."
+          },
+          "declared": {
+            "type": "object",
+            "properties": {
+              "links": {
+                "description": "The campaign sends links.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "phoneNumbers": {
+                "description": "The campaign sends phone numbers.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "lending": {
+                "description": "The campaign sends loan offers.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "ageGated": {
+                "description": "The campaign sends age-gated content.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "links",
+              "phoneNumbers",
+              "lending",
+              "ageGated"
+            ],
+            "additionalProperties": false,
+            "description": "What the registration declared about the content. `null` means not known."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "description": "Whether the campaign is paused."
+          },
+          "createdAt": {
+            "description": "When the campaign was created.",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "When the campaign was last changed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "brandId",
+          "accountId",
+          "subAccountId",
+          "name",
+          "useCase",
+          "description",
+          "registeredBrandNames",
+          "websites",
+          "sampleMessages",
+          "declared",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CampaignResumedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable event ID. Use this to dedupe retries.",
+            "example": "evt_clxxx..."
+          },
+          "type": {
+            "type": "string",
+            "const": "campaign.resumed",
+            "description": "The event type.",
+            "example": "campaign.resumed"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "v2",
+            "example": "v2"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "ISO 8601 timestamp of when the event was emitted."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/PublicCampaign"
+              }
+            },
+            "required": [
+              "object"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "api_version",
+          "created",
+          "data"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "id": "evt_clx9f2k0a0001abcd1234",
+          "type": "campaign.resumed",
+          "api_version": "v2",
+          "created": "2026-05-08T12:34:56.789Z",
+          "data": {
+            "object": {
+              "id": "CD4MK7R",
+              "brandId": "BX2PL9Q",
+              "accountId": "acct_123",
+              "subAccountId": null,
+              "name": "Appointment reminders",
+              "useCase": "CUSTOMER_CARE",
+              "description": "Appointment reminders for patients of Marlowe Dental Care.",
+              "registeredBrandNames": [
+                "Marlowe Dental Care"
+              ],
+              "websites": [
+                "marlowedental.example"
+              ],
+              "sampleMessages": [
+                "Marlowe Dental Care: your appointment is tomorrow at 10:00. Reply STOP to opt out."
+              ],
+              "declared": {
+                "links": true,
+                "phoneNumbers": false,
+                "lending": false,
+                "ageGated": false
+              },
+              "status": "active",
+              "createdAt": "2026-11-01T09:00:00.000Z",
+              "updatedAt": "2026-11-20T09:00:00.000Z"
+            }
+          }
+        }
+      },
+      "BrandBlockedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable event ID. Use this to dedupe retries.",
+            "example": "evt_clxxx..."
+          },
+          "type": {
+            "type": "string",
+            "const": "brand.blocked",
+            "description": "The event type.",
+            "example": "brand.blocked"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "v2",
+            "example": "v2"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "ISO 8601 timestamp of when the event was emitted."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/PublicBrand"
+              }
+            },
+            "required": [
+              "object"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "api_version",
+          "created",
+          "data"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "id": "evt_clx9f2k0a0001abcd1234",
+          "type": "brand.blocked",
+          "api_version": "v2",
+          "created": "2026-05-08T12:34:56.789Z",
+          "data": {
+            "object": {
+              "id": "BX2PL9Q",
+              "name": "Marlowe Dental Care",
+              "status": "blocked",
+              "createdAt": "2026-11-01T09:00:00.000Z",
+              "updatedAt": "2026-11-30T12:00:00.000Z"
+            }
+          }
+        }
+      },
+      "PublicBrand": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Your ID for the brand."
+          },
+          "name": {
+            "description": "The name of the brand.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "enabled",
+              "blocked"
+            ],
+            "description": "Whether the brand is blocked."
+          },
+          "createdAt": {
+            "description": "When the brand was created.",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "When the brand was last changed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "BrandEnabledEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable event ID. Use this to dedupe retries.",
+            "example": "evt_clxxx..."
+          },
+          "type": {
+            "type": "string",
+            "const": "brand.enabled",
+            "description": "The event type.",
+            "example": "brand.enabled"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "v2",
+            "example": "v2"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "ISO 8601 timestamp of when the event was emitted."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/PublicBrand"
+              }
+            },
+            "required": [
+              "object"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "api_version",
+          "created",
+          "data"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "id": "evt_clx9f2k0a0001abcd1234",
+          "type": "brand.enabled",
+          "api_version": "v2",
+          "created": "2026-05-08T12:34:56.789Z",
+          "data": {
+            "object": {
+              "id": "BX2PL9Q",
+              "name": "Marlowe Dental Care",
+              "status": "enabled",
+              "createdAt": "2026-11-01T09:00:00.000Z",
+              "updatedAt": "2026-11-30T12:00:00.000Z"
+            }
+          }
+        }
+      },
+      "CampaignClusterNewEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable event ID. Use this to dedupe retries.",
+            "example": "evt_clxxx..."
+          },
+          "type": {
+            "type": "string",
+            "const": "campaign_cluster.new",
+            "description": "The event type.",
+            "example": "campaign_cluster.new"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "v2",
+            "example": "v2"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "ISO 8601 timestamp of when the event was emitted."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/PublicCampaignClusterEvent"
+              }
+            },
+            "required": [
+              "object"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "api_version",
+          "created",
+          "data"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "id": "evt_clx9f2k0a0001abcd1234",
+          "type": "campaign_cluster.new",
+          "api_version": "v2",
+          "created": "2026-05-08T12:34:56.789Z",
+          "data": {
+            "object": {
+              "cluster": {
+                "id": "clu_8f2k1m",
+                "status": "pending",
+                "purpose": {
+                  "verdict": "off_purpose",
+                  "reason": "The messages offer cash loans, not appointment reminders."
+                },
+                "examples": [
+                  "Get up to $5,000 today with Quickbridge Cash. Apply: quickbridge-cash.example"
+                ],
+                "created_at": "2026-11-30T11:40:00.000Z"
+              },
+              "campaign": {
+                "id": "CD4MK7R",
+                "brandId": "BX2PL9Q",
+                "accountId": "acct_123",
+                "subAccountId": null,
+                "name": "Appointment reminders",
+                "useCase": "CUSTOMER_CARE",
+                "description": "Appointment reminders for patients of Marlowe Dental Care.",
+                "registeredBrandNames": [
+                  "Marlowe Dental Care"
+                ],
+                "websites": [
+                  "marlowedental.example"
+                ],
+                "sampleMessages": [
+                  "Marlowe Dental Care: your appointment is tomorrow at 10:00. Reply STOP to opt out."
+                ],
+                "declared": {
+                  "links": true,
+                  "phoneNumbers": false,
+                  "lending": false,
+                  "ageGated": false
+                },
+                "status": "active",
+                "createdAt": "2026-11-01T09:00:00.000Z",
+                "updatedAt": "2026-11-20T09:00:00.000Z"
+              }
+            }
+          }
+        }
+      },
+      "PublicCampaignClusterEvent": {
+        "type": "object",
+        "properties": {
+          "cluster": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The ID of the cluster."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "allowed",
+                  "rejected",
+                  "baseline"
+                ],
+                "description": "`pending`: no person decided yet. `baseline`: what the campaign is expected to send."
+              },
+              "purpose": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "verdict": {
+                        "type": "string",
+                        "enum": [
+                          "on_purpose",
+                          "off_purpose"
+                        ]
+                      },
+                      "reason": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "verdict",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "What the check found when it compared the messages with the purpose of the campaign. `null`: not checked yet."
+              },
+              "examples": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Up to 3 example messages of the cluster."
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When the cluster was created."
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "purpose",
+              "examples",
+              "created_at"
+            ],
+            "additionalProperties": false
+          },
+          "campaign": {
+            "$ref": "#/components/schemas/PublicCampaign"
+          }
+        },
+        "required": [
+          "cluster",
+          "campaign"
+        ],
+        "additionalProperties": false
+      },
+      "CampaignClusterAllowedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable event ID. Use this to dedupe retries.",
+            "example": "evt_clxxx..."
+          },
+          "type": {
+            "type": "string",
+            "const": "campaign_cluster.allowed",
+            "description": "The event type.",
+            "example": "campaign_cluster.allowed"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "v2",
+            "example": "v2"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "ISO 8601 timestamp of when the event was emitted."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/PublicCampaignClusterEvent"
+              }
+            },
+            "required": [
+              "object"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "api_version",
+          "created",
+          "data"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "id": "evt_clx9f2k0a0001abcd1234",
+          "type": "campaign_cluster.allowed",
+          "api_version": "v2",
+          "created": "2026-05-08T12:34:56.789Z",
+          "data": {
+            "object": {
+              "cluster": {
+                "id": "clu_8f2k1m",
+                "status": "allowed",
+                "purpose": {
+                  "verdict": "off_purpose",
+                  "reason": "The messages offer cash loans, not appointment reminders."
+                },
+                "examples": [
+                  "Get up to $5,000 today with Quickbridge Cash. Apply: quickbridge-cash.example"
+                ],
+                "created_at": "2026-11-30T11:40:00.000Z"
+              },
+              "campaign": {
+                "id": "CD4MK7R",
+                "brandId": "BX2PL9Q",
+                "accountId": "acct_123",
+                "subAccountId": null,
+                "name": "Appointment reminders",
+                "useCase": "CUSTOMER_CARE",
+                "description": "Appointment reminders for patients of Marlowe Dental Care.",
+                "registeredBrandNames": [
+                  "Marlowe Dental Care"
+                ],
+                "websites": [
+                  "marlowedental.example"
+                ],
+                "sampleMessages": [
+                  "Marlowe Dental Care: your appointment is tomorrow at 10:00. Reply STOP to opt out."
+                ],
+                "declared": {
+                  "links": true,
+                  "phoneNumbers": false,
+                  "lending": false,
+                  "ageGated": false
+                },
+                "status": "active",
+                "createdAt": "2026-11-01T09:00:00.000Z",
+                "updatedAt": "2026-11-20T09:00:00.000Z"
+              }
+            }
+          }
+        }
+      },
+      "CampaignClusterRejectedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable event ID. Use this to dedupe retries.",
+            "example": "evt_clxxx..."
+          },
+          "type": {
+            "type": "string",
+            "const": "campaign_cluster.rejected",
+            "description": "The event type.",
+            "example": "campaign_cluster.rejected"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "v2",
+            "example": "v2"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "ISO 8601 timestamp of when the event was emitted."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/PublicCampaignClusterEvent"
+              }
+            },
+            "required": [
+              "object"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "api_version",
+          "created",
+          "data"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "id": "evt_clx9f2k0a0001abcd1234",
+          "type": "campaign_cluster.rejected",
+          "api_version": "v2",
+          "created": "2026-05-08T12:34:56.789Z",
+          "data": {
+            "object": {
+              "cluster": {
+                "id": "clu_8f2k1m",
+                "status": "rejected",
+                "purpose": {
+                  "verdict": "off_purpose",
+                  "reason": "The messages offer cash loans, not appointment reminders."
+                },
+                "examples": [
+                  "Get up to $5,000 today with Quickbridge Cash. Apply: quickbridge-cash.example"
+                ],
+                "created_at": "2026-11-30T11:40:00.000Z"
+              },
+              "campaign": {
+                "id": "CD4MK7R",
+                "brandId": "BX2PL9Q",
+                "accountId": "acct_123",
+                "subAccountId": null,
+                "name": "Appointment reminders",
+                "useCase": "CUSTOMER_CARE",
+                "description": "Appointment reminders for patients of Marlowe Dental Care.",
+                "registeredBrandNames": [
+                  "Marlowe Dental Care"
+                ],
+                "websites": [
+                  "marlowedental.example"
+                ],
+                "sampleMessages": [
+                  "Marlowe Dental Care: your appointment is tomorrow at 10:00. Reply STOP to opt out."
+                ],
+                "declared": {
+                  "links": true,
+                  "phoneNumbers": false,
+                  "lending": false,
+                  "ageGated": false
+                },
+                "status": "active",
+                "createdAt": "2026-11-01T09:00:00.000Z",
+                "updatedAt": "2026-11-20T09:00:00.000Z"
+              }
+            }
+          }
+        }
+      },
+      "CampaignNewBrandNameEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable event ID. Use this to dedupe retries.",
+            "example": "evt_clxxx..."
+          },
+          "type": {
+            "type": "string",
+            "const": "campaign.new_brand_name",
+            "description": "The event type.",
+            "example": "campaign.new_brand_name"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "v2",
+            "example": "v2"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "ISO 8601 timestamp of when the event was emitted."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/PublicCampaignBrandNameEvent"
+              }
+            },
+            "required": [
+              "object"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "api_version",
+          "created",
+          "data"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "id": "evt_clx9f2k0a0001abcd1234",
+          "type": "campaign.new_brand_name",
+          "api_version": "v2",
+          "created": "2026-05-08T12:34:56.789Z",
+          "data": {
+            "object": {
+              "brand_name": "Marlowe Smile Studio",
+              "match": "similar",
+              "campaign": {
+                "id": "CD4MK7R",
+                "brandId": "BX2PL9Q",
+                "accountId": "acct_123",
+                "subAccountId": null,
+                "name": "Appointment reminders",
+                "useCase": "CUSTOMER_CARE",
+                "description": "Appointment reminders for patients of Marlowe Dental Care.",
+                "registeredBrandNames": [
+                  "Marlowe Dental Care"
+                ],
+                "websites": [
+                  "marlowedental.example"
+                ],
+                "sampleMessages": [
+                  "Marlowe Dental Care: your appointment is tomorrow at 10:00. Reply STOP to opt out."
+                ],
+                "declared": {
+                  "links": true,
+                  "phoneNumbers": false,
+                  "lending": false,
+                  "ageGated": false
+                },
+                "status": "active",
+                "createdAt": "2026-11-01T09:00:00.000Z",
+                "updatedAt": "2026-11-20T09:00:00.000Z"
+              }
+            }
+          }
+        }
+      },
+      "PublicCampaignBrandNameEvent": {
+        "type": "object",
+        "properties": {
+          "brand_name": {
+            "type": "string",
+            "description": "The brand name in the message."
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "similar",
+              "new"
+            ],
+            "description": "`similar`: the name is like a registered or learned name, but not a variation of it. `new`: the name has no link to a known name."
+          },
+          "campaign": {
+            "$ref": "#/components/schemas/PublicCampaign"
+          }
+        },
+        "required": [
+          "brand_name",
+          "match",
+          "campaign"
+        ],
+        "additionalProperties": false
+      },
+      "CampaignNewWebsiteEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable event ID. Use this to dedupe retries.",
+            "example": "evt_clxxx..."
+          },
+          "type": {
+            "type": "string",
+            "const": "campaign.new_website",
+            "description": "The event type.",
+            "example": "campaign.new_website"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "v2",
+            "example": "v2"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "ISO 8601 timestamp of when the event was emitted."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/PublicCampaignWebsiteEvent"
+              }
+            },
+            "required": [
+              "object"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "api_version",
+          "created",
+          "data"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "id": "evt_clx9f2k0a0001abcd1234",
+          "type": "campaign.new_website",
+          "api_version": "v2",
+          "created": "2026-05-08T12:34:56.789Z",
+          "data": {
+            "object": {
+              "website": "quickbridge-cash.example",
+              "campaign": {
+                "id": "CD4MK7R",
+                "brandId": "BX2PL9Q",
+                "accountId": "acct_123",
+                "subAccountId": null,
+                "name": "Appointment reminders",
+                "useCase": "CUSTOMER_CARE",
+                "description": "Appointment reminders for patients of Marlowe Dental Care.",
+                "registeredBrandNames": [
+                  "Marlowe Dental Care"
+                ],
+                "websites": [
+                  "marlowedental.example"
+                ],
+                "sampleMessages": [
+                  "Marlowe Dental Care: your appointment is tomorrow at 10:00. Reply STOP to opt out."
+                ],
+                "declared": {
+                  "links": true,
+                  "phoneNumbers": false,
+                  "lending": false,
+                  "ageGated": false
+                },
+                "status": "active",
+                "createdAt": "2026-11-01T09:00:00.000Z",
+                "updatedAt": "2026-11-20T09:00:00.000Z"
+              }
+            }
+          }
+        }
+      },
+      "PublicCampaignWebsiteEvent": {
+        "type": "object",
+        "properties": {
+          "website": {
+            "type": "string",
+            "description": "The website that a link in the message goes to."
+          },
+          "campaign": {
+            "$ref": "#/components/schemas/PublicCampaign"
+          }
+        },
+        "required": [
+          "website",
+          "campaign"
+        ],
+        "additionalProperties": false
+      },
       "WebhookEvent": {
         "title": "WebhookEvent",
         "description": "Discriminated union of every v2 webhook event. Switch on `type` to narrow to a specific event shape.",
@@ -19026,6 +20140,33 @@
           },
           {
             "$ref": "#/components/schemas/QueueItemAllowedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignPausedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignResumedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/BrandBlockedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/BrandEnabledEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignClusterNewEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignClusterAllowedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignClusterRejectedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignNewBrandNameEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CampaignNewWebsiteEvent"
           }
         ],
         "discriminator": {
@@ -19040,7 +20181,16 @@
             "queue_item.resolved": "#/components/schemas/QueueItemCompletedEvent",
             "queue_item.action": "#/components/schemas/QueueItemActionEvent",
             "queue_item.rejected": "#/components/schemas/QueueItemRejectedEvent",
-            "queue_item.allowed": "#/components/schemas/QueueItemAllowedEvent"
+            "queue_item.allowed": "#/components/schemas/QueueItemAllowedEvent",
+            "campaign.paused": "#/components/schemas/CampaignPausedEvent",
+            "campaign.resumed": "#/components/schemas/CampaignResumedEvent",
+            "brand.blocked": "#/components/schemas/BrandBlockedEvent",
+            "brand.enabled": "#/components/schemas/BrandEnabledEvent",
+            "campaign_cluster.new": "#/components/schemas/CampaignClusterNewEvent",
+            "campaign_cluster.allowed": "#/components/schemas/CampaignClusterAllowedEvent",
+            "campaign_cluster.rejected": "#/components/schemas/CampaignClusterRejectedEvent",
+            "campaign.new_brand_name": "#/components/schemas/CampaignNewBrandNameEvent",
+            "campaign.new_website": "#/components/schemas/CampaignNewWebsiteEvent"
           }
         }
       },
@@ -20072,6 +21222,231 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/QueueItemAllowedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledge receipt. Any 2xx status closes the delivery as successful; non-2xx triggers retry with exponential backoff."
+          }
+        }
+      }
+    },
+    "campaign.paused": {
+      "post": {
+        "operationId": "campaignPaused",
+        "summary": "A campaign was paused",
+        "description": "Fired when a person pauses a campaign in the dashboard. Campaign add-on only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignPausedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledge receipt. Any 2xx status closes the delivery as successful; non-2xx triggers retry with exponential backoff."
+          }
+        }
+      }
+    },
+    "campaign.resumed": {
+      "post": {
+        "operationId": "campaignResumed",
+        "summary": "A campaign was made active again",
+        "description": "Fired when a person resumes a paused campaign in the dashboard. Campaign add-on only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignResumedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledge receipt. Any 2xx status closes the delivery as successful; non-2xx triggers retry with exponential backoff."
+          }
+        }
+      }
+    },
+    "brand.blocked": {
+      "post": {
+        "operationId": "brandBlocked",
+        "summary": "A brand was blocked",
+        "description": "Fired when a person blocks a brand in the dashboard. Campaign add-on only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandBlockedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledge receipt. Any 2xx status closes the delivery as successful; non-2xx triggers retry with exponential backoff."
+          }
+        }
+      }
+    },
+    "brand.enabled": {
+      "post": {
+        "operationId": "brandEnabled",
+        "summary": "A brand was enabled again",
+        "description": "Fired when a person enables a blocked brand in the dashboard. Campaign add-on only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandEnabledEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledge receipt. Any 2xx status closes the delivery as successful; non-2xx triggers retry with exponential backoff."
+          }
+        }
+      }
+    },
+    "campaign_cluster.new": {
+      "post": {
+        "operationId": "campaignClusterNew",
+        "summary": "A campaign sends a new kind of message",
+        "description": "Fired when a new cluster of messages of a campaign waits for a person (status `pending`). Clusters that are learned as the baseline do not fire it. Campaign add-on only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignClusterNewEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledge receipt. Any 2xx status closes the delivery as successful; non-2xx triggers retry with exponential backoff."
+          }
+        }
+      }
+    },
+    "campaign_cluster.allowed": {
+      "post": {
+        "operationId": "campaignClusterAllowed",
+        "summary": "A cluster of a campaign was allowed",
+        "description": "Fired when a person allows a cluster of messages of a campaign. Campaign add-on only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignClusterAllowedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledge receipt. Any 2xx status closes the delivery as successful; non-2xx triggers retry with exponential backoff."
+          }
+        }
+      }
+    },
+    "campaign_cluster.rejected": {
+      "post": {
+        "operationId": "campaignClusterRejected",
+        "summary": "A cluster of a campaign was rejected",
+        "description": "Fired when a person rejects a cluster of messages of a campaign. Campaign add-on only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignClusterRejectedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledge receipt. Any 2xx status closes the delivery as successful; non-2xx triggers retry with exponential backoff."
+          }
+        }
+      }
+    },
+    "campaign.new_brand_name": {
+      "post": {
+        "operationId": "campaignNewBrandName",
+        "summary": "A campaign sends with a brand name it did not register",
+        "description": "Fired the first time a message of a campaign names a sender that is not registered and not learned. `match` says if the name is `similar` to a known name or `new`. Fires once for each name and campaign in 30 days. Campaign add-on only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignNewBrandNameEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledge receipt. Any 2xx status closes the delivery as successful; non-2xx triggers retry with exponential backoff."
+          }
+        }
+      }
+    },
+    "campaign.new_website": {
+      "post": {
+        "operationId": "campaignNewWebsite",
+        "summary": "A campaign links to a website it did not register",
+        "description": "Fired the first time a message of a campaign links to a website that is not registered and not learned. Only for campaigns whose links are checked. Fires once for each website and campaign in 30 days. Campaign add-on only.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignNewWebsiteEvent"
               }
             }
           }

@@ -61,6 +61,15 @@ const (
 	ListWebhooksEventTypeAuthorUpdated           ListWebhooksEventType = "AUTHOR_UPDATED"
 	ListWebhooksEventTypeAuthorTrustLevelChanged ListWebhooksEventType = "AUTHOR_TRUST_LEVEL_CHANGED"
 	ListWebhooksEventTypeAuthorAction            ListWebhooksEventType = "AUTHOR_ACTION"
+	ListWebhooksEventTypeCampaignPaused          ListWebhooksEventType = "CAMPAIGN_PAUSED"
+	ListWebhooksEventTypeCampaignResumed         ListWebhooksEventType = "CAMPAIGN_RESUMED"
+	ListWebhooksEventTypeBrandBlocked            ListWebhooksEventType = "BRAND_BLOCKED"
+	ListWebhooksEventTypeBrandEnabled            ListWebhooksEventType = "BRAND_ENABLED"
+	ListWebhooksEventTypeCampaignClusterNew      ListWebhooksEventType = "CAMPAIGN_CLUSTER_NEW"
+	ListWebhooksEventTypeCampaignClusterAllowed  ListWebhooksEventType = "CAMPAIGN_CLUSTER_ALLOWED"
+	ListWebhooksEventTypeCampaignClusterRejected ListWebhooksEventType = "CAMPAIGN_CLUSTER_REJECTED"
+	ListWebhooksEventTypeCampaignNewBrandName    ListWebhooksEventType = "CAMPAIGN_NEW_BRAND_NAME"
+	ListWebhooksEventTypeCampaignNewWebsite      ListWebhooksEventType = "CAMPAIGN_NEW_WEBSITE"
 )
 
 func (e ListWebhooksEventType) ToPointer() *ListWebhooksEventType {
@@ -71,7 +80,7 @@ func (e ListWebhooksEventType) ToPointer() *ListWebhooksEventType {
 func (e *ListWebhooksEventType) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "QUEUE_ITEM_NEW", "QUEUE_ITEM_COMPLETED", "QUEUE_ITEM_ACTION", "QUEUE_ITEM_REJECTED", "QUEUE_ITEM_ALLOWED", "AUTHOR_BLOCKED", "AUTHOR_UNBLOCKED", "AUTHOR_SUSPENDED", "AUTHOR_UPDATED", "AUTHOR_TRUST_LEVEL_CHANGED", "AUTHOR_ACTION":
+		case "QUEUE_ITEM_NEW", "QUEUE_ITEM_COMPLETED", "QUEUE_ITEM_ACTION", "QUEUE_ITEM_REJECTED", "QUEUE_ITEM_ALLOWED", "AUTHOR_BLOCKED", "AUTHOR_UNBLOCKED", "AUTHOR_SUSPENDED", "AUTHOR_UPDATED", "AUTHOR_TRUST_LEVEL_CHANGED", "AUTHOR_ACTION", "CAMPAIGN_PAUSED", "CAMPAIGN_RESUMED", "BRAND_BLOCKED", "BRAND_ENABLED", "CAMPAIGN_CLUSTER_NEW", "CAMPAIGN_CLUSTER_ALLOWED", "CAMPAIGN_CLUSTER_REJECTED", "CAMPAIGN_NEW_BRAND_NAME", "CAMPAIGN_NEW_WEBSITE":
 			return true
 		}
 	}
