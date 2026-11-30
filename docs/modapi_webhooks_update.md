@@ -21,7 +21,7 @@ modapi webhooks update [id] [flags]
 ```
       --body string               Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.
       --description string        The webhook's description
-  -e, --event-types stringArray   Event types this webhook subscribes to. One webhook URL receives all events you list here. (options: QUEUE_ITEM_NEW, QUEUE_ITEM_COMPLETED, QUEUE_ITEM_ACTION, QUEUE_ITEM_REJECTED, QUEUE_ITEM_ALLOWED, AUTHOR_BLOCKED, AUTHOR_UNBLOCKED, AUTHOR_SUSPENDED, AUTHOR_UPDATED, AUTHOR_TRUST_LEVEL_CHANGED, AUTHOR_ACTION)
+  -e, --event-types stringArray   Event types this webhook subscribes to. One webhook URL receives all events you list here. (options: QUEUE_ITEM_NEW, QUEUE_ITEM_COMPLETED, QUEUE_ITEM_ACTION, QUEUE_ITEM_REJECTED, QUEUE_ITEM_ALLOWED, AUTHOR_BLOCKED, AUTHOR_UNBLOCKED, AUTHOR_SUSPENDED, AUTHOR_UPDATED, AUTHOR_TRUST_LEVEL_CHANGED, AUTHOR_ACTION, CAMPAIGN_PAUSED, CAMPAIGN_RESUMED, BRAND_BLOCKED, BRAND_ENABLED, CAMPAIGN_CLUSTER_NEW, CAMPAIGN_CLUSTER_ALLOWED, CAMPAIGN_CLUSTER_REJECTED, CAMPAIGN_NEW_BRAND_NAME, CAMPAIGN_NEW_WEBSITE)
   -h, --help                      help for update
   -i, --id string                 The ID of the webhook to update. (or pass it as the [id] argument)
   -n, --name string               The webhook's name, used to identify it in the dashboard
