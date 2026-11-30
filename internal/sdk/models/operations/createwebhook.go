@@ -24,6 +24,15 @@ const (
 	CreateWebhookEventTypeRequestAuthorUpdated           CreateWebhookEventTypeRequest = "AUTHOR_UPDATED"
 	CreateWebhookEventTypeRequestAuthorTrustLevelChanged CreateWebhookEventTypeRequest = "AUTHOR_TRUST_LEVEL_CHANGED"
 	CreateWebhookEventTypeRequestAuthorAction            CreateWebhookEventTypeRequest = "AUTHOR_ACTION"
+	CreateWebhookEventTypeRequestCampaignPaused          CreateWebhookEventTypeRequest = "CAMPAIGN_PAUSED"
+	CreateWebhookEventTypeRequestCampaignResumed         CreateWebhookEventTypeRequest = "CAMPAIGN_RESUMED"
+	CreateWebhookEventTypeRequestBrandBlocked            CreateWebhookEventTypeRequest = "BRAND_BLOCKED"
+	CreateWebhookEventTypeRequestBrandEnabled            CreateWebhookEventTypeRequest = "BRAND_ENABLED"
+	CreateWebhookEventTypeRequestCampaignClusterNew      CreateWebhookEventTypeRequest = "CAMPAIGN_CLUSTER_NEW"
+	CreateWebhookEventTypeRequestCampaignClusterAllowed  CreateWebhookEventTypeRequest = "CAMPAIGN_CLUSTER_ALLOWED"
+	CreateWebhookEventTypeRequestCampaignClusterRejected CreateWebhookEventTypeRequest = "CAMPAIGN_CLUSTER_REJECTED"
+	CreateWebhookEventTypeRequestCampaignNewBrandName    CreateWebhookEventTypeRequest = "CAMPAIGN_NEW_BRAND_NAME"
+	CreateWebhookEventTypeRequestCampaignNewWebsite      CreateWebhookEventTypeRequest = "CAMPAIGN_NEW_WEBSITE"
 )
 
 func (e CreateWebhookEventTypeRequest) ToPointer() *CreateWebhookEventTypeRequest {
@@ -56,6 +65,24 @@ func (e *CreateWebhookEventTypeRequest) UnmarshalJSON(data []byte) error {
 	case "AUTHOR_TRUST_LEVEL_CHANGED":
 		fallthrough
 	case "AUTHOR_ACTION":
+		fallthrough
+	case "CAMPAIGN_PAUSED":
+		fallthrough
+	case "CAMPAIGN_RESUMED":
+		fallthrough
+	case "BRAND_BLOCKED":
+		fallthrough
+	case "BRAND_ENABLED":
+		fallthrough
+	case "CAMPAIGN_CLUSTER_NEW":
+		fallthrough
+	case "CAMPAIGN_CLUSTER_ALLOWED":
+		fallthrough
+	case "CAMPAIGN_CLUSTER_REJECTED":
+		fallthrough
+	case "CAMPAIGN_NEW_BRAND_NAME":
+		fallthrough
+	case "CAMPAIGN_NEW_WEBSITE":
 		*e = CreateWebhookEventTypeRequest(v)
 		return nil
 	default:
@@ -136,6 +163,15 @@ const (
 	CreateWebhookEventTypeResponseAuthorUpdated           CreateWebhookEventTypeResponse = "AUTHOR_UPDATED"
 	CreateWebhookEventTypeResponseAuthorTrustLevelChanged CreateWebhookEventTypeResponse = "AUTHOR_TRUST_LEVEL_CHANGED"
 	CreateWebhookEventTypeResponseAuthorAction            CreateWebhookEventTypeResponse = "AUTHOR_ACTION"
+	CreateWebhookEventTypeResponseCampaignPaused          CreateWebhookEventTypeResponse = "CAMPAIGN_PAUSED"
+	CreateWebhookEventTypeResponseCampaignResumed         CreateWebhookEventTypeResponse = "CAMPAIGN_RESUMED"
+	CreateWebhookEventTypeResponseBrandBlocked            CreateWebhookEventTypeResponse = "BRAND_BLOCKED"
+	CreateWebhookEventTypeResponseBrandEnabled            CreateWebhookEventTypeResponse = "BRAND_ENABLED"
+	CreateWebhookEventTypeResponseCampaignClusterNew      CreateWebhookEventTypeResponse = "CAMPAIGN_CLUSTER_NEW"
+	CreateWebhookEventTypeResponseCampaignClusterAllowed  CreateWebhookEventTypeResponse = "CAMPAIGN_CLUSTER_ALLOWED"
+	CreateWebhookEventTypeResponseCampaignClusterRejected CreateWebhookEventTypeResponse = "CAMPAIGN_CLUSTER_REJECTED"
+	CreateWebhookEventTypeResponseCampaignNewBrandName    CreateWebhookEventTypeResponse = "CAMPAIGN_NEW_BRAND_NAME"
+	CreateWebhookEventTypeResponseCampaignNewWebsite      CreateWebhookEventTypeResponse = "CAMPAIGN_NEW_WEBSITE"
 )
 
 func (e CreateWebhookEventTypeResponse) ToPointer() *CreateWebhookEventTypeResponse {
@@ -146,7 +182,7 @@ func (e CreateWebhookEventTypeResponse) ToPointer() *CreateWebhookEventTypeRespo
 func (e *CreateWebhookEventTypeResponse) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "QUEUE_ITEM_NEW", "QUEUE_ITEM_COMPLETED", "QUEUE_ITEM_ACTION", "QUEUE_ITEM_REJECTED", "QUEUE_ITEM_ALLOWED", "AUTHOR_BLOCKED", "AUTHOR_UNBLOCKED", "AUTHOR_SUSPENDED", "AUTHOR_UPDATED", "AUTHOR_TRUST_LEVEL_CHANGED", "AUTHOR_ACTION":
+		case "QUEUE_ITEM_NEW", "QUEUE_ITEM_COMPLETED", "QUEUE_ITEM_ACTION", "QUEUE_ITEM_REJECTED", "QUEUE_ITEM_ALLOWED", "AUTHOR_BLOCKED", "AUTHOR_UNBLOCKED", "AUTHOR_SUSPENDED", "AUTHOR_UPDATED", "AUTHOR_TRUST_LEVEL_CHANGED", "AUTHOR_ACTION", "CAMPAIGN_PAUSED", "CAMPAIGN_RESUMED", "BRAND_BLOCKED", "BRAND_ENABLED", "CAMPAIGN_CLUSTER_NEW", "CAMPAIGN_CLUSTER_ALLOWED", "CAMPAIGN_CLUSTER_REJECTED", "CAMPAIGN_NEW_BRAND_NAME", "CAMPAIGN_NEW_WEBSITE":
 			return true
 		}
 	}

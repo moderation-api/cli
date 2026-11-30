@@ -43,6 +43,15 @@ const (
 	GetWebhookEventTypeAuthorUpdated           GetWebhookEventType = "AUTHOR_UPDATED"
 	GetWebhookEventTypeAuthorTrustLevelChanged GetWebhookEventType = "AUTHOR_TRUST_LEVEL_CHANGED"
 	GetWebhookEventTypeAuthorAction            GetWebhookEventType = "AUTHOR_ACTION"
+	GetWebhookEventTypeCampaignPaused          GetWebhookEventType = "CAMPAIGN_PAUSED"
+	GetWebhookEventTypeCampaignResumed         GetWebhookEventType = "CAMPAIGN_RESUMED"
+	GetWebhookEventTypeBrandBlocked            GetWebhookEventType = "BRAND_BLOCKED"
+	GetWebhookEventTypeBrandEnabled            GetWebhookEventType = "BRAND_ENABLED"
+	GetWebhookEventTypeCampaignClusterNew      GetWebhookEventType = "CAMPAIGN_CLUSTER_NEW"
+	GetWebhookEventTypeCampaignClusterAllowed  GetWebhookEventType = "CAMPAIGN_CLUSTER_ALLOWED"
+	GetWebhookEventTypeCampaignClusterRejected GetWebhookEventType = "CAMPAIGN_CLUSTER_REJECTED"
+	GetWebhookEventTypeCampaignNewBrandName    GetWebhookEventType = "CAMPAIGN_NEW_BRAND_NAME"
+	GetWebhookEventTypeCampaignNewWebsite      GetWebhookEventType = "CAMPAIGN_NEW_WEBSITE"
 )
 
 func (e GetWebhookEventType) ToPointer() *GetWebhookEventType {
@@ -53,7 +62,7 @@ func (e GetWebhookEventType) ToPointer() *GetWebhookEventType {
 func (e *GetWebhookEventType) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "QUEUE_ITEM_NEW", "QUEUE_ITEM_COMPLETED", "QUEUE_ITEM_ACTION", "QUEUE_ITEM_REJECTED", "QUEUE_ITEM_ALLOWED", "AUTHOR_BLOCKED", "AUTHOR_UNBLOCKED", "AUTHOR_SUSPENDED", "AUTHOR_UPDATED", "AUTHOR_TRUST_LEVEL_CHANGED", "AUTHOR_ACTION":
+		case "QUEUE_ITEM_NEW", "QUEUE_ITEM_COMPLETED", "QUEUE_ITEM_ACTION", "QUEUE_ITEM_REJECTED", "QUEUE_ITEM_ALLOWED", "AUTHOR_BLOCKED", "AUTHOR_UNBLOCKED", "AUTHOR_SUSPENDED", "AUTHOR_UPDATED", "AUTHOR_TRUST_LEVEL_CHANGED", "AUTHOR_ACTION", "CAMPAIGN_PAUSED", "CAMPAIGN_RESUMED", "BRAND_BLOCKED", "BRAND_ENABLED", "CAMPAIGN_CLUSTER_NEW", "CAMPAIGN_CLUSTER_ALLOWED", "CAMPAIGN_CLUSTER_REJECTED", "CAMPAIGN_NEW_BRAND_NAME", "CAMPAIGN_NEW_WEBSITE":
 			return true
 		}
 	}
