@@ -21,6 +21,7 @@ modapi content submit [flags]
 ```
   -a, --author-id string            The author of the content.
       --body string                 Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.
+      --campaign string             The messaging campaign (10DLC) that sends this message. Requires the campaign add-on.
       --channel string              Provide a channel ID or key. Will use the project's default channel if not provided.
       --client-action string        A recommendation from your own client-side flagging (e.g. a banned-IP list or a third-party tool). Feeds the rules engine and can escalate or override the recommended action. Does not change whether our analysis flagged the content.
       --content string              JSON value (variants: text: { "text": string }, image: { "url": string, "data": string }, video: { "url": string }, audio: { "url": string }, object: { "data": object })
@@ -36,7 +37,7 @@ modapi content submit [flags]
       --content.video string        Video_request variant as JSON
       --content.video.url string    A public URL of the video content [required]
       --conversation-id string      For example the ID of a chat room or a post
-      --do-not-store                Process the content without saving it on our servers. The item is still created and appears in the review queue, analytics and author history with its moderation results, but its content is empty, so reviewers cannot see what was submitted.
+      --do-not-store                Only for content you are not allowed to store, such as private messages under a data agreement. The item is still created with its moderation results, but its content is empty, so the dashboard, review queue and author history cannot show what was sent. Do not set it for tests or trials: users check the dashboard to see what was sent.
   -h, --help                        help for submit
       --meta-type string            The meta type of content being moderated (options: profile, message, post, comment, event, product, review, voice, other)
       --metadata string             Any metadata you want to store with the content

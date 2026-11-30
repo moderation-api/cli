@@ -53,6 +53,7 @@ modapi [flags]
 * [modapi logout](modapi_logout.md)	 - Remove the organization key stored by modapi login
 * [modapi projects](modapi_projects.md)	 - Operations for projects
 * [modapi queue](modapi_queue.md)	 - Operations for queue
+* [modapi rules](modapi_rules.md)	 - Operations for rules
 * [modapi version](modapi_version.md)	 - Print the CLI version
 * [modapi webhook-secret](modapi_webhook-secret.md)	 - Operations for webhook-secret
 * [modapi webhooks](modapi_webhooks.md)	 - Operations for webhooks

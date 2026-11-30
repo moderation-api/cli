@@ -33,7 +33,7 @@ modapi queue items list [id] [flags]
       --page int                          integer value (default 1)
       --page-size int                     integer value (default 20)
       --project-id string                 The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.
-  -s, --sort string                       options: FIFO, LIFO, RANDOM, SEVERITY_DESC
+  -s, --sort string                       options: FIFO, LIFO, RANDOM, SEVERITY_DESC, ROBOCALL_DESC
 ```
 
 ### Options inherited from parent commands

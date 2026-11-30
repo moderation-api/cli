@@ -44,8 +44,11 @@ modapi channels [flags]
 * [modapi channels create](modapi_channels_create.md)	 - Create a channel
 * [modapi channels delete](modapi_channels_delete.md)	 - Delete a channel
 * [modapi channels duplicate](modapi_channels_duplicate.md)	 - Duplicate a channel
+* [modapi channels guidelines](modapi_channels_guidelines.md)	 - Operations for guidelines
 * [modapi channels list](modapi_channels_list.md)	 - List channels
+* [modapi channels policies](modapi_channels_policies.md)	 - Operations for policies
 * [modapi channels retrieve](modapi_channels_retrieve.md)	 - Get a channel
 * [modapi channels update](modapi_channels_update.md)	 - Update a channel
+* [modapi channels wordlists](modapi_channels_wordlists.md)	 - Operations for wordlists
 
 Exit codes: 0 ok · 1 runtime · 2 usage · 3 authentication/authorization

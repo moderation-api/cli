@@ -20,6 +20,8 @@ modapi channels update [id] [flags]
 
 ```
       --body string                       Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.
+      --casebook-rule-enabled             Whether the project's casebook (past moderator decisions on similar content) decides the action on this channel. Needs a plan with the casebook.
+      --casebook-rule-position string     Where the casebook rule runs: the number of custom rules that run before it. Null runs it after all custom rules, just before severity triage.
       --content-type string               The kind of content the channel moderates. (options: profile, message, post, comment, event, product, review, voice, other)
       --context-enabled                   Whether earlier messages in the conversation are read when moderating a message.
       --description string                The channel's description.
@@ -35,8 +37,13 @@ modapi channels update [id] [flags]
   -k, --key string                        The key you pass as 'channel' when you moderate content. Changing it breaks integrations that send the old key.
   -m, --max-frames-per-video int          The most frames moderated per video.
   -n, --name string                       The channel's name.
+      --rule-default-action string        The action when no rule matches. (options: review, allow, reject)
+      --rule-evaluation-mode string       'FIRST_MATCH': the first matching rule, by priority, decides the action. 'MOST_RESTRICTIVE': every matching rule counts, and the strictest action wins. (options: MOST_RESTRICTIVE, FIRST_MATCH)
       --schema                            Print the exact JSON Schema of the request body and exit
-  -s, --spread-frames                     Whether frames are spread evenly across the whole video.
+      --severity-threshold-block int      The severity score (0 to 100) at which content is rejected.
+      --severity-threshold-review int     The severity score (0 to 100) at which content goes to review.
+      --severity-triage-enabled           Whether the severity score decides the action after the custom rules: reject at 'severityThresholdBlock', review at 'severityThresholdReview'.
+      --spread-frames                     Whether frames are spread evenly across the whole video.
   -t, --transcription-quality string      Trade-off between transcription speed and accuracy. (options: SPEED, BALANCED, ACCURACY)
   -u, --unicode-spoof-detection-enabled   Whether look-alike Unicode characters are normalized before moderation.
 ```
