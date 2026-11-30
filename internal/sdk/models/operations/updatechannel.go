@@ -115,6 +115,63 @@ func (e *TranscriptionQuality) UnmarshalJSON(data []byte) error {
 	}
 }
 
+// RuleEvaluationMode - `FIRST_MATCH`: the first matching rule, by priority, decides the action. `MOST_RESTRICTIVE`: every matching rule counts, and the strictest action wins.
+type RuleEvaluationMode string
+
+const (
+	RuleEvaluationModeMostRestrictive RuleEvaluationMode = "MOST_RESTRICTIVE"
+	RuleEvaluationModeFirstMatch      RuleEvaluationMode = "FIRST_MATCH"
+)
+
+func (e RuleEvaluationMode) ToPointer() *RuleEvaluationMode {
+	return &e
+}
+func (e *RuleEvaluationMode) UnmarshalJSON(data []byte) error {
+	var v string
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	switch v {
+	case "MOST_RESTRICTIVE":
+		fallthrough
+	case "FIRST_MATCH":
+		*e = RuleEvaluationMode(v)
+		return nil
+	default:
+		return fmt.Errorf("invalid value for RuleEvaluationMode: %v", v)
+	}
+}
+
+// RuleDefaultAction - The action when no rule matches.
+type RuleDefaultAction string
+
+const (
+	RuleDefaultActionReview RuleDefaultAction = "review"
+	RuleDefaultActionAllow  RuleDefaultAction = "allow"
+	RuleDefaultActionReject RuleDefaultAction = "reject"
+)
+
+func (e RuleDefaultAction) ToPointer() *RuleDefaultAction {
+	return &e
+}
+func (e *RuleDefaultAction) UnmarshalJSON(data []byte) error {
+	var v string
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	switch v {
+	case "review":
+		fallthrough
+	case "allow":
+		fallthrough
+	case "reject":
+		*e = RuleDefaultAction(v)
+		return nil
+	default:
+		return fmt.Errorf("invalid value for RuleDefaultAction: %v", v)
+	}
+}
+
 type UpdateChannelRequestBody struct {
 	// The channel's name.
 	Name *string `json:"name,omitzero"`
@@ -148,6 +205,20 @@ type UpdateChannelRequestBody struct {
 	MaxFramesPerVideo *int64 `json:"maxFramesPerVideo,omitzero"`
 	// Whether frames are spread evenly across the whole video.
 	SpreadFrames *bool `json:"spreadFrames,omitzero"`
+	// `FIRST_MATCH`: the first matching rule, by priority, decides the action. `MOST_RESTRICTIVE`: every matching rule counts, and the strictest action wins.
+	RuleEvaluationMode *RuleEvaluationMode `json:"ruleEvaluationMode,omitzero"`
+	// The action when no rule matches.
+	RuleDefaultAction *RuleDefaultAction `json:"ruleDefaultAction,omitzero"`
+	// Whether the severity score decides the action after the custom rules: reject at `severityThresholdBlock`, review at `severityThresholdReview`.
+	SeverityTriageEnabled *bool `json:"severityTriageEnabled,omitzero"`
+	// The severity score (0 to 100) at which content goes to review.
+	SeverityThresholdReview *int64 `json:"severityThresholdReview,omitzero"`
+	// The severity score (0 to 100) at which content is rejected.
+	SeverityThresholdBlock *int64 `json:"severityThresholdBlock,omitzero"`
+	// Whether the project's casebook (past moderator decisions on similar content) decides the action on this channel. Needs a plan with the casebook.
+	CasebookRuleEnabled *bool `json:"casebookRuleEnabled,omitzero"`
+	// Where the casebook rule runs: the number of custom rules that run before it. Null runs it after all custom rules, just before severity triage.
+	CasebookRulePosition optionalnullable.OptionalNullable[int64] `json:"casebookRulePosition,omitzero"`
 }
 
 func (u *UpdateChannelRequestBody) GetName() *string {
@@ -260,6 +331,55 @@ func (u *UpdateChannelRequestBody) GetSpreadFrames() *bool {
 		return nil
 	}
 	return u.SpreadFrames
+}
+
+func (u *UpdateChannelRequestBody) GetRuleEvaluationMode() *RuleEvaluationMode {
+	if u == nil {
+		return nil
+	}
+	return u.RuleEvaluationMode
+}
+
+func (u *UpdateChannelRequestBody) GetRuleDefaultAction() *RuleDefaultAction {
+	if u == nil {
+		return nil
+	}
+	return u.RuleDefaultAction
+}
+
+func (u *UpdateChannelRequestBody) GetSeverityTriageEnabled() *bool {
+	if u == nil {
+		return nil
+	}
+	return u.SeverityTriageEnabled
+}
+
+func (u *UpdateChannelRequestBody) GetSeverityThresholdReview() *int64 {
+	if u == nil {
+		return nil
+	}
+	return u.SeverityThresholdReview
+}
+
+func (u *UpdateChannelRequestBody) GetSeverityThresholdBlock() *int64 {
+	if u == nil {
+		return nil
+	}
+	return u.SeverityThresholdBlock
+}
+
+func (u *UpdateChannelRequestBody) GetCasebookRuleEnabled() *bool {
+	if u == nil {
+		return nil
+	}
+	return u.CasebookRuleEnabled
+}
+
+func (u *UpdateChannelRequestBody) GetCasebookRulePosition() optionalnullable.OptionalNullable[int64] {
+	if u == nil {
+		return nil
+	}
+	return u.CasebookRulePosition
 }
 
 type UpdateChannelRequest struct {

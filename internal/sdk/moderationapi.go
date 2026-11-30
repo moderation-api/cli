@@ -64,6 +64,7 @@ type ModerationAPI struct {
 	Wordlist      *Wordlist
 	Projects      *Projects
 	Channels      *Channels
+	Rules         *Rules
 
 	sdkConfiguration config.SDKConfiguration
 	hooks            *hooks.Hooks
@@ -139,10 +140,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *ModerationAPI {
 	sdk := &ModerationAPI{
-		SDKVersion: "0.6.1",
+		SDKVersion: "0.7.0",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.6.1 internal 1.1.0 github.com/moderation-api/cli/internal/sdk",
-			SDKVersion:        "0.6.1",
+			UserAgent:         "speakeasy-sdk/go 0.7.0 internal 1.1.0 github.com/moderation-api/cli/internal/sdk",
+			SDKVersion:        "0.7.0",
 			GenVersion:        "internal",
 			OpenAPIDocVersion: "1.1.0",
 			ServerList:        ServerList,
@@ -172,6 +173,7 @@ func New(opts ...SDKOption) *ModerationAPI {
 	sdk.Wordlist = newWordlist(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Projects = newProjects(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Channels = newChannels(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Rules = newRules(sdk, sdk.sdkConfiguration, sdk.hooks)
 
 	return sdk
 }

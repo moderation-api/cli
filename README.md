@@ -438,6 +438,24 @@ modapi projects list --secret-key "$MODAPI_ORGANIZATION_KEY"
   * [`update`](docs/modapi_channels_update.md) - Update a channel
   * [`delete`](docs/modapi_channels_delete.md) - Delete a channel
   * [`duplicate`](docs/modapi_channels_duplicate.md) - Duplicate a channel
+  * [`policies`](docs/modapi_channels_policies.md) - Operations for policies
+    * [`retrieve`](docs/modapi_channels_policies_retrieve.md) - Get channel policies
+    * [`update`](docs/modapi_channels_policies_update.md) - Update channel policies
+    * [`upgrade`](docs/modapi_channels_policies_upgrade.md) - Upgrade a channel policy
+  * [`guidelines`](docs/modapi_channels_guidelines.md) - Operations for guidelines
+    * [`retrieve`](docs/modapi_channels_guidelines_retrieve.md) - Get channel guidelines
+    * [`update`](docs/modapi_channels_guidelines_update.md) - Update channel guidelines
+  * [`wordlists`](docs/modapi_channels_wordlists.md) - Operations for wordlists
+    * [`retrieve`](docs/modapi_channels_wordlists_retrieve.md) - Get channel wordlists
+    * [`update`](docs/modapi_channels_wordlists_update.md) - Update channel wordlists
+* [`rules`](docs/modapi_rules.md) - Operations for rules
+  * [`list`](docs/modapi_rules_list.md) - List rules
+  * [`create`](docs/modapi_rules_create.md) - Create a rule
+  * [`retrieve`](docs/modapi_rules_retrieve.md) - Get a rule
+  * [`update`](docs/modapi_rules_update.md) - Update a rule
+  * [`delete`](docs/modapi_rules_delete.md) - Delete a rule
+  * [`fields`](docs/modapi_rules_fields.md) - Get rule fields
+  * [`simulate`](docs/modapi_rules_simulate.md) - Simulate rules
 
 </details>
 <!-- End Commands [operations] -->

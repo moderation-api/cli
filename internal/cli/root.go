@@ -14,6 +14,7 @@ import (
 	"github.com/moderation-api/cli/internal/cli/feedback"
 	"github.com/moderation-api/cli/internal/cli/projects"
 	"github.com/moderation-api/cli/internal/cli/queue"
+	"github.com/moderation-api/cli/internal/cli/rules"
 	"github.com/moderation-api/cli/internal/cli/webhooks"
 	"github.com/moderation-api/cli/internal/cli/webhooksecret"
 	"github.com/moderation-api/cli/internal/cli/wordlist"
@@ -120,6 +121,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := channels.InitChannelsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init channels: %w", err)
+	}
+	if err := rules.InitRulesRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init rules: %w", err)
 	}
 	// Hand-written commands (login, logout, init, doctor); see internal/custom.
 	custom.Register(rootCmd)

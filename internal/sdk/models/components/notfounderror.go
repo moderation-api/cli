@@ -11,8 +11,11 @@ package components
 // - `queue_item_not_found`: The queue item does not exist in the project.
 // - `wordlist_not_found`: The wordlist does not exist.
 // - `webhook_not_found`: The webhook does not exist.
+// - `rule_not_found`: The rule does not exist.
 // - `project_not_found`: The project does not exist.
 // - `channel_not_found`: The channel does not exist.
+// - `campaign_not_found`: The campaign does not exist.
+// - `brand_not_found`: The brand does not exist.
 type NotFoundErrorCode string
 
 const (
@@ -23,8 +26,11 @@ const (
 	NotFoundErrorCodeQueueItemNotFound NotFoundErrorCode = "queue_item_not_found"
 	NotFoundErrorCodeWordlistNotFound  NotFoundErrorCode = "wordlist_not_found"
 	NotFoundErrorCodeWebhookNotFound   NotFoundErrorCode = "webhook_not_found"
+	NotFoundErrorCodeRuleNotFound      NotFoundErrorCode = "rule_not_found"
 	NotFoundErrorCodeProjectNotFound   NotFoundErrorCode = "project_not_found"
 	NotFoundErrorCodeChannelNotFound   NotFoundErrorCode = "channel_not_found"
+	NotFoundErrorCodeCampaignNotFound  NotFoundErrorCode = "campaign_not_found"
+	NotFoundErrorCodeBrandNotFound     NotFoundErrorCode = "brand_not_found"
 )
 
 func (e NotFoundErrorCode) ToPointer() *NotFoundErrorCode {
@@ -35,7 +41,7 @@ func (e NotFoundErrorCode) ToPointer() *NotFoundErrorCode {
 func (e *NotFoundErrorCode) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "resource_not_found", "action_not_found", "author_not_found", "queue_not_found", "queue_item_not_found", "wordlist_not_found", "webhook_not_found", "project_not_found", "channel_not_found":
+		case "resource_not_found", "action_not_found", "author_not_found", "queue_not_found", "queue_item_not_found", "wordlist_not_found", "webhook_not_found", "rule_not_found", "project_not_found", "channel_not_found", "campaign_not_found", "brand_not_found":
 			return true
 		}
 	}

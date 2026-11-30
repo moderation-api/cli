@@ -3,6 +3,9 @@
 package channels
 
 import (
+	"github.com/moderation-api/cli/internal/cli/channels/guidelines"
+	"github.com/moderation-api/cli/internal/cli/channels/policies"
+	"github.com/moderation-api/cli/internal/cli/channels/wordlists"
 	"github.com/moderation-api/cli/internal/usage"
 	"github.com/spf13/cobra"
 )
@@ -20,6 +23,16 @@ func InitChannelsRoot(parent *cobra.Command) error {
 			}
 			return cmd.Help()
 		},
+	}
+
+	if err := policies.InitPoliciesRoot(ChannelsCmd); err != nil {
+		return err
+	}
+	if err := guidelines.InitGuidelinesRoot(ChannelsCmd); err != nil {
+		return err
+	}
+	if err := wordlists.InitWordlistsRoot(ChannelsCmd); err != nil {
+		return err
 	}
 
 	if err := initListCmd(ChannelsCmd); err != nil {
