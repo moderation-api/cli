@@ -107,25 +107,25 @@ func (e *GetAnalyticsAutomationRangeResponse) IsExact() bool {
 	return false
 }
 
-type Rule struct {
+type GetAnalyticsAutomationRule struct {
 	// The rule name. "Other rules" holds all rules after the largest ones.
 	Name string `json:"name"`
 	// Flagged requests that this rule settled.
 	Count int64 `json:"count"`
 }
 
-func (r *Rule) GetName() string {
-	if r == nil {
+func (g *GetAnalyticsAutomationRule) GetName() string {
+	if g == nil {
 		return ""
 	}
-	return r.Name
+	return g.Name
 }
 
-func (r *Rule) GetCount() int64 {
-	if r == nil {
+func (g *GetAnalyticsAutomationRule) GetCount() int64 {
+	if g == nil {
 		return 0
 	}
-	return r.Count
+	return g.Count
 }
 
 // GetAnalyticsAutomationResponseBody - Successful response
@@ -156,7 +156,7 @@ type GetAnalyticsAutomationResponseBody struct {
 	// Requests where the casebook decision was different from the decision based on severity.
 	CasebookOverrulings int64 `json:"casebookOverrulings"`
 	// The rules that settled flagged requests without review, largest first. The 5 largest have their own entry. The casebook is one of the rules.
-	Rules []Rule `json:"rules"`
+	Rules []GetAnalyticsAutomationRule `json:"rules"`
 }
 
 func (g *GetAnalyticsAutomationResponseBody) GetRange() GetAnalyticsAutomationRangeResponse {
@@ -250,9 +250,9 @@ func (g *GetAnalyticsAutomationResponseBody) GetCasebookOverrulings() int64 {
 	return g.CasebookOverrulings
 }
 
-func (g *GetAnalyticsAutomationResponseBody) GetRules() []Rule {
+func (g *GetAnalyticsAutomationResponseBody) GetRules() []GetAnalyticsAutomationRule {
 	if g == nil {
-		return []Rule{}
+		return []GetAnalyticsAutomationRule{}
 	}
 	return g.Rules
 }

@@ -52,6 +52,10 @@
       "description": "Channels in a project. Needs an organization key."
     },
     {
+      "name": "Rules",
+      "description": "Rules that turn a channel's policy results into an action. Needs an organization key."
+    },
+    {
       "name": "Voice",
       "description": "Real-time voice moderation over WebSocket."
     },
@@ -3099,7 +3103,8 @@
                 "FIFO",
                 "LIFO",
                 "RANDOM",
-                "SEVERITY_DESC"
+                "SEVERITY_DESC",
+                "ROBOCALL_DESC"
               ]
             }
           },
@@ -7026,7 +7031,7 @@
                     "type": "string"
                   },
                   "doNotStore": {
-                    "description": "Process the content without saving it on our servers. The item is still created and appears in the review queue, analytics and author history with its moderation results, but its content is empty, so reviewers cannot see what was submitted.",
+                    "description": "Only for content you are not allowed to store, such as private messages under a data agreement. The item is still created with its moderation results, but its content is empty, so the dashboard, review queue and author history cannot show what was sent. Do not set it for tests or trials: users check the dashboard to see what was sent.",
                     "type": "boolean"
                   },
                   "authorId": {
@@ -7330,7 +7335,7 @@
                     "type": "string"
                   },
                   "doNotStore": {
-                    "description": "Process the content without saving it on our servers. The item is still created and appears in the review queue, analytics and author history with its moderation results, but its content is empty, so reviewers cannot see what was submitted.",
+                    "description": "Only for content you are not allowed to store, such as private messages under a data agreement. The item is still created with its moderation results, but its content is empty, so the dashboard, review queue and author history cannot show what was sent. Do not set it for tests or trials: users check the dashboard to see what was sent.",
                     "type": "boolean"
                   },
                   "authorId": {
@@ -9480,6 +9485,39 @@
                     },
                     "additionalProperties": {}
                   },
+                  "campaign": {
+                    "description": "The messaging campaign (10DLC) that sends this message. Requires the campaign add-on.",
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "description": "Your ID for the campaign, for example the TCR campaign ID. The campaign is created the first time we see it."
+                      },
+                      "brandId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "description": "Your ID for the brand that owns the campaign, for example the TCR brand ID."
+                      },
+                      "accountId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "description": "The ID of the account in your system that sends for this campaign."
+                      },
+                      "subAccountId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "description": "The ID of the sub-account in your system that sends for this campaign."
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  },
                   "clientAction": {
                     "description": "A recommendation from your own client-side flagging (e.g. a banned-IP list or a third-party tool). Feeds the rules engine and can escalate or override the recommended action. Does not change whether our analysis flagged the content.",
                     "type": "object",
@@ -9517,7 +9555,7 @@
                     ]
                   },
                   "doNotStore": {
-                    "description": "Process the content without saving it on our servers. The item is still created and appears in the review queue, analytics and author history with its moderation results, but its content is empty, so reviewers cannot see what was submitted.",
+                    "description": "Only for content you are not allowed to store, such as private messages under a data agreement. The item is still created with its moderation results, but its content is empty, so the dashboard, review queue and author history cannot show what was sent. Do not set it for tests or trials: users check the dashboard to see what was sent.",
                     "type": "boolean"
                   },
                   "policies": {
@@ -10864,7 +10902,10 @@
                                   "rule_default",
                                   "rule_fallback",
                                   "client_override",
-                                  "casebook_match"
+                                  "casebook_match",
+                                  "campaign_drift",
+                                  "campaign_paused",
+                                  "brand_block"
                                 ]
                               },
                               {
@@ -10972,6 +11013,114 @@
                         }
                       ],
                       "description": "What your casebook \u2014 the record of your past moderation decisions \u2014 found for this content, or null when it had nothing close enough to say, when the matching cases disagreed, or when casebook lookups are not switched on for this channel. Reports what the casebook found; whether it decided the outcome is shown in `recommendation`, where a higher-priority rule may have settled the item first."
+                    },
+                    "campaign": {
+                      "description": "What the campaign add-on found for this message. Only in the response when the request names a campaign and the add-on is switched on for the project. Null when the campaign is new with this message. Reports what was found; whether it decided the outcome is shown in `recommendation`.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "description": "Your ID for the campaign."
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "active",
+                                "paused"
+                              ],
+                              "description": "The status of the campaign. A paused campaign is rejected."
+                            },
+                            "brand_status": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "enabled",
+                                    "blocked"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The status of the brand, or null when the campaign has none."
+                            },
+                            "signals": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "off_purpose",
+                                  "sender_missing",
+                                  "sender_similar",
+                                  "sender_mismatch",
+                                  "url_not_declared",
+                                  "url_mismatch"
+                                ]
+                              },
+                              "description": "The campaign signals of the message: off_purpose (the message is in a group that does not fit the purpose of the campaign), sender_missing, sender_similar, sender_mismatch (the sender name), url_not_declared, url_mismatch (the links). They are also the labels of the `campaign` policy in `policies`."
+                            },
+                            "cluster": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "description": "The ID of the cluster."
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "baseline",
+                                        "pending",
+                                        "allowed",
+                                        "rejected"
+                                      ],
+                                      "description": "baseline: what the campaign is expected to send. pending: a new group that no person decided yet. allowed: a person allowed it. rejected: a person rejected it, and its messages are rejected."
+                                    },
+                                    "off_purpose": {
+                                      "type": "boolean",
+                                      "description": "The group does not fit the purpose of the campaign, as registered or learned."
+                                    },
+                                    "baseline_similarity": {
+                                      "description": "How similar the message is to what the campaign is expected to send, from 0 to 1, or null when there is nothing to compare with yet.",
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "status",
+                                    "off_purpose",
+                                    "baseline_similarity"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The group of similar messages of the campaign that this message is in, or null when it is in none yet."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "status",
+                            "brand_status",
+                            "signals",
+                            "cluster"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "policies": {
                       "type": "array",
@@ -12960,6 +13109,55 @@
                   "spreadFrames": {
                     "type": "boolean",
                     "description": "Whether frames are spread evenly across the whole video."
+                  },
+                  "ruleEvaluationMode": {
+                    "type": "string",
+                    "enum": [
+                      "MOST_RESTRICTIVE",
+                      "FIRST_MATCH"
+                    ],
+                    "description": "`FIRST_MATCH`: the first matching rule, by priority, decides the action. `MOST_RESTRICTIVE`: every matching rule counts, and the strictest action wins."
+                  },
+                  "ruleDefaultAction": {
+                    "type": "string",
+                    "enum": [
+                      "review",
+                      "allow",
+                      "reject"
+                    ],
+                    "description": "The action when no rule matches."
+                  },
+                  "severityTriageEnabled": {
+                    "type": "boolean",
+                    "description": "Whether the severity score decides the action after the custom rules: reject at `severityThresholdBlock`, review at `severityThresholdReview`."
+                  },
+                  "severityThresholdReview": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "The severity score (0 to 100) at which content goes to review."
+                  },
+                  "severityThresholdBlock": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "The severity score (0 to 100) at which content is rejected."
+                  },
+                  "casebookRuleEnabled": {
+                    "type": "boolean",
+                    "description": "Whether the project's casebook (past moderator decisions on similar content) decides the action on this channel. Needs a plan with the casebook."
+                  },
+                  "casebookRulePosition": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Where the casebook rule runs: the number of custom rules that run before it. Null runs it after all custom rules, just before severity triage."
                   }
                 }
               }
@@ -13279,6 +13477,2142 @@
         }
       }
     },
+    "/channels/{id}/policies": {
+      "get": {
+        "operationId": "getChannelPolicies",
+        "summary": "Get channel policies",
+        "description": "List every policy the channel can use, on and off, with its settings. Call this first: each policy's `key` is what Update channel policies takes, and `available` says whether the plan and channel let it be turned on. `enabled` means the channel runs the policy; `flag` means its result can flag content (when false it only scores). Guidelines and wordlists have their own endpoints. Needs the `channels:read` permission.",
+        "tags": [
+          "Channels"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the channel."
+            },
+            "required": true,
+            "description": "The ID of the channel."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Policies retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "policies": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChannelPolicy"
+                      },
+                      "description": "Every policy the channel can use, on and off. Policies that are off show their default settings. Guidelines and wordlists have their own endpoints."
+                    }
+                  },
+                  "required": [
+                    "policies"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "channels.policies",
+        "x-speakeasy-name-override": "retrieve",
+        "x-speakeasy-mcp": {
+          "title": "Get channel policies",
+          "scopes": [
+            "read"
+          ],
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      "patch": {
+        "operationId": "updateChannelPolicies",
+        "summary": "Update channel policies",
+        "description": "Turn policies on or off and change their flag, threshold and settings, by `key` from Get channel policies. Only the policies you send change; settings you leave out keep their value. All changes are saved together, or none when one fails. To make a channel run only a custom guideline, turn the other policies off here and add the guideline with Update channel guidelines. Returns the full list as Get channel policies does. Needs the `channels:write` permission.",
+        "tags": [
+          "Channels"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the channel."
+            },
+            "required": true,
+            "description": "The ID of the channel."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "policies": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "description": "The `key` of the policy, from Get channel policies."
+                        },
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "True turns the policy on. False turns it off."
+                        },
+                        "flag": {
+                          "type": "boolean",
+                          "description": "Whether the policy flags content. When false, the policy only scores it."
+                        },
+                        "threshold": {
+                          "description": "The score (0 to 1) at which it flags. Null goes back to the model default.",
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1,
+                              "description": "The score (0 to 1) at which the policy flags. Leave out to use the model default."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "settings": {
+                          "description": "Settings of this policy type, merged into the current settings. `pii_masking` and `url_masking`: `entities`, for example `{ \"email\": { \"enable\": true, \"shouldMask\": true, \"mask\": \"[EMAIL]\" } }`. `url_risk`: `allowlistWordlistIds`, `blocklistWordlistIds`, `flagLinkShorteners`. `unicode_spoofing`: `signals`. Get channel policies shows the current settings of each policy.",
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {}
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "enabled"
+                      ]
+                    },
+                    "description": "The policies to change. Policies you leave out keep their state. All changes are saved together, or none when one fails."
+                  }
+                },
+                "required": [
+                  "policies"
+                ]
+              },
+              "example": {
+                "policies": [
+                  {
+                    "key": "toxicity",
+                    "enabled": true,
+                    "flag": true,
+                    "threshold": 0.8
+                  },
+                  {
+                    "key": "spam",
+                    "enabled": true
+                  },
+                  {
+                    "key": "profanity",
+                    "enabled": false
+                  },
+                  {
+                    "key": "sentiment",
+                    "enabled": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Policies updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "policies": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChannelPolicy"
+                      },
+                      "description": "Every policy the channel can use, on and off. Policies that are off show their default settings. Guidelines and wordlists have their own endpoints."
+                    }
+                  },
+                  "required": [
+                    "policies"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "channels.policies",
+        "x-speakeasy-name-override": "update",
+        "x-speakeasy-mcp": {
+          "title": "Update channel policies",
+          "scopes": [
+            "destructive"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        }
+      }
+    },
+    "/channels/{id}/policies/{policyId}/upgrade": {
+      "post": {
+        "operationId": "upgradeChannelPolicy",
+        "summary": "Upgrade a channel policy",
+        "description": "Move the channel off a legacy policy onto the policy that replaces it (`upgradeTo` in Get channel policies). The new policy keeps the settings, scores the same, and the channel's rules read the new policy. Needs the `channels:write` permission.",
+        "tags": [
+          "Channels"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the channel."
+            },
+            "required": true,
+            "description": "The ID of the channel."
+          },
+          {
+            "in": "path",
+            "name": "policyId",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "intent_to_share",
+                "illicit",
+                "illicit_drugs",
+                "illicit_alcohol",
+                "illicit_firearms",
+                "illicit_tobacco",
+                "illicit_gambling",
+                "adult",
+                "self_promotion"
+              ],
+              "description": "The ID of the legacy policy, for example `illicit_alcohol`. Policies with an `upgradeTo` can be upgraded."
+            },
+            "required": true,
+            "description": "The ID of the legacy policy, for example `illicit_alcohol`. Policies with an `upgradeTo` can be upgraded."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Policy upgraded successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "successor": {
+                      "type": "string",
+                      "description": "The policy the channel runs now."
+                    },
+                    "rulesUpdated": {
+                      "type": "integer",
+                      "description": "How many of the channel's rules now read the new policy."
+                    }
+                  },
+                  "required": [
+                    "successor",
+                    "rulesUpdated"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "channels.policies",
+        "x-speakeasy-name-override": "upgrade",
+        "x-speakeasy-mcp": {
+          "title": "Upgrade a channel policy",
+          "scopes": [
+            "write"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      }
+    },
+    "/channels/{id}/guidelines": {
+      "get": {
+        "operationId": "getChannelGuidelines",
+        "summary": "Get channel guidelines",
+        "description": "List the channel's guidelines. A guideline is a custom policy written in plain words: an AI model checks each message against its instructions and flags it when it matches. Needs the `channels:read` permission.",
+        "tags": [
+          "Channels"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the channel."
+            },
+            "required": true,
+            "description": "The ID of the channel."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Guidelines retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "guidelines": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChannelGuideline"
+                      },
+                      "description": "The channel's guidelines."
+                    }
+                  },
+                  "required": [
+                    "guidelines"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "channels.guidelines",
+        "x-speakeasy-name-override": "retrieve",
+        "x-speakeasy-mcp": {
+          "title": "Get channel guidelines",
+          "scopes": [
+            "read"
+          ],
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      "patch": {
+        "operationId": "updateChannelGuidelines",
+        "summary": "Update channel guidelines",
+        "description": "Add, change or delete guidelines by key. A new key adds a guideline and needs `instructions`; an existing key changes it; `enabled: false` deletes it with its instructions. Write instructions as one or two plain sentences that say what to flag. The key shows in results and rules, so use a short name such as `sales_pitch`. Only the guidelines you send change. All changes are saved together, or none when one fails. Needs the `channels:write` permission.",
+        "tags": [
+          "Channels"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the channel."
+            },
+            "required": true,
+            "description": "The ID of the channel."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "guidelines": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100,
+                          "description": "The guideline key. A new key adds a guideline; an existing key changes it."
+                        },
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "True adds or keeps the guideline. False deletes it, with its instructions."
+                        },
+                        "instructions": {
+                          "description": "What the guideline flags. Needed for a new guideline.",
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "flag": {
+                          "type": "boolean",
+                          "description": "Whether the policy flags content. When false, the policy only scores it."
+                        },
+                        "threshold": {
+                          "description": "The score (0 to 1) at which it flags. Null goes back to the model default.",
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1,
+                              "description": "The score (0 to 1) at which the policy flags. Leave out to use the model default."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "enabled"
+                      ]
+                    },
+                    "description": "The guidelines to add, change or delete. Guidelines you leave out stay as they are. All changes are saved together, or none when one fails."
+                  }
+                },
+                "required": [
+                  "guidelines"
+                ]
+              },
+              "example": {
+                "guidelines": [
+                  {
+                    "key": "sales_pitch",
+                    "enabled": true,
+                    "instructions": "Flag messages that try to sell a product or service, or ask people to contact the sender to buy something."
+                  },
+                  {
+                    "key": "old_rule",
+                    "enabled": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Guidelines updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "guidelines": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChannelGuideline"
+                      },
+                      "description": "The channel's guidelines."
+                    }
+                  },
+                  "required": [
+                    "guidelines"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "channels.guidelines",
+        "x-speakeasy-name-override": "update",
+        "x-speakeasy-mcp": {
+          "title": "Update channel guidelines",
+          "scopes": [
+            "destructive"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        }
+      }
+    },
+    "/channels/{id}/wordlists": {
+      "get": {
+        "operationId": "getChannelWordlists",
+        "summary": "Get channel wordlists",
+        "description": "List every wordlist in the organization, with whether the channel uses it and how it matches. To create a wordlist or add and remove its words, use the wordlist endpoints; then turn it on for the channel with Update channel wordlists. Needs the `channels:read` permission.",
+        "tags": [
+          "Channels"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the channel."
+            },
+            "required": true,
+            "description": "The ID of the channel."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wordlists retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "wordlists": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChannelWordlist"
+                      },
+                      "description": "Every wordlist in the organization, with whether the channel uses it. Wordlists the channel does not use show the default settings."
+                    }
+                  },
+                  "required": [
+                    "wordlists"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "channels.wordlists",
+        "x-speakeasy-name-override": "retrieve",
+        "x-speakeasy-mcp": {
+          "title": "Get channel wordlists",
+          "scopes": [
+            "read"
+          ],
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      "patch": {
+        "operationId": "updateChannelWordlists",
+        "summary": "Update channel wordlists",
+        "description": "Make the channel use wordlists or stop using them, and set how each one matches. Only the wordlists you send change. All changes are saved together, or none when one fails. Needs the `channels:write` permission.",
+        "tags": [
+          "Channels"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the channel."
+            },
+            "required": true,
+            "description": "The ID of the channel."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "wordlists": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "wordlistId": {
+                          "type": "string",
+                          "description": "The ID of the wordlist."
+                        },
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "True makes the channel use the wordlist. False stops it. The wordlist itself is not deleted."
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "BLOCK_LIST",
+                            "REQUIRE_LIST",
+                            "PASS_LIST"
+                          ],
+                          "description": "`BLOCK_LIST` flags content that matches. `REQUIRE_LIST` flags content that does not match. `PASS_LIST` never flags, but still returns matches and masks them."
+                        },
+                        "mask": {
+                          "description": "The text that replaces a match, for example `***`. Null does not mask.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "threshold": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "description": "How close a word must be to match: 1 is an exact match, lower values also match similar words."
+                        }
+                      },
+                      "required": [
+                        "wordlistId",
+                        "enabled"
+                      ]
+                    },
+                    "description": "The wordlists to change. Wordlists you leave out keep their state. All changes are saved together, or none when one fails."
+                  }
+                },
+                "required": [
+                  "wordlists"
+                ]
+              },
+              "example": {
+                "wordlists": [
+                  {
+                    "wordlistId": "clx8k2v0e000308l4b1yq9n2c",
+                    "enabled": true,
+                    "type": "BLOCK_LIST",
+                    "mask": "***"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Wordlists updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "wordlists": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChannelWordlist"
+                      },
+                      "description": "Every wordlist in the organization, with whether the channel uses it. Wordlists the channel does not use show the default settings."
+                    }
+                  },
+                  "required": [
+                    "wordlists"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "channels.wordlists",
+        "x-speakeasy-name-override": "update",
+        "x-speakeasy-mcp": {
+          "title": "Update channel wordlists",
+          "scopes": [
+            "destructive"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        }
+      }
+    },
+    "/channels/{id}/rules": {
+      "get": {
+        "operationId": "listRules",
+        "summary": "List rules",
+        "description": "List a channel's rules in the order they run. Rules turn policy results into the action content gets (`allow`, `review` or `reject`). A rule with a `warning` reads a field the channel does not have, so those conditions never match. Needs the `channels:read` permission.",
+        "tags": [
+          "Rules"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the channel."
+            },
+            "required": true,
+            "description": "The ID of the channel."
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "description": "Page number, starting at 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 20,
+              "description": "Number of items per page. Maximum 100.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rules retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Rule"
+                      },
+                      "description": "The items on this page."
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "rules",
+        "x-speakeasy-name-override": "list",
+        "x-speakeasy-mcp": {
+          "title": "List rules",
+          "scopes": [
+            "read"
+          ],
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "x-speakeasy-pagination": {
+          "type": "offsetLimit",
+          "inputs": [
+            {
+              "name": "page",
+              "in": "parameters",
+              "type": "page"
+            },
+            {
+              "name": "pageSize",
+              "in": "parameters",
+              "type": "limit"
+            }
+          ],
+          "outputs": {
+            "results": "$.data",
+            "numPages": "$.pagination.totalPages"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createRule",
+        "summary": "Create a rule",
+        "description": "Add a rule to a channel. Get the rule fields first: each condition's `field` must be one of them, with an operator it takes and a value it can have. Try a rule with Simulate rules before you create it. Without a `priority` the rule runs after the channel's other rules. Needs the `channels:write` permission.",
+        "tags": [
+          "Rules"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the channel."
+            },
+            "required": true,
+            "description": "The ID of the channel."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "description": "Names the rule; results show `rule:<key>` in `recommendation.reason_codes` when it decides. Unique in the channel. Defaults to the name in lowercase with dashes."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "A short name, for example \"Reject severe toxicity\"."
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "One sentence on what the rule is for."
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The order rules run in: lower runs first. Defaults to after the channel's other rules."
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "Whether the rule runs. Defaults to true."
+                  },
+                  "conditions": {
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "type": "array",
+                    "items": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RuleCondition"
+                      }
+                    },
+                    "description": "The conditions, as one group: every condition in it must match (AND). Write it as a list in a list: `[[{ \"field\": \"policy.toxicity.score\", \"operator\": \"gte\", \"value\": 0.9 }]]`. For \"this or that\", make one rule for each."
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "review",
+                      "allow",
+                      "reject"
+                    ],
+                    "description": "What content gets when the rule matches: `allow`, `review` or `reject`."
+                  }
+                },
+                "required": [
+                  "name",
+                  "conditions",
+                  "action"
+                ]
+              },
+              "example": {
+                "name": "Reject severe toxicity",
+                "conditions": [
+                  [
+                    {
+                      "field": "policy.toxicity.score",
+                      "operator": "gte",
+                      "value": 0.9
+                    }
+                  ]
+                ],
+                "action": "reject"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rule created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "rules",
+        "x-speakeasy-name-override": "create",
+        "x-speakeasy-mcp": {
+          "title": "Create a rule",
+          "scopes": [
+            "write"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      }
+    },
+    "/rules/{id}": {
+      "get": {
+        "operationId": "getRule",
+        "summary": "Get a rule",
+        "description": "Get a rule by ID. Needs the `channels:read` permission.",
+        "tags": [
+          "Rules"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the rule."
+            },
+            "required": true,
+            "description": "The ID of the rule."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rule retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "rules",
+        "x-speakeasy-name-override": "retrieve",
+        "x-speakeasy-mcp": {
+          "title": "Get a rule",
+          "scopes": [
+            "read"
+          ],
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      "put": {
+        "operationId": "updateRule",
+        "summary": "Update a rule",
+        "description": "Change a rule. Fields you leave out keep their value; the `key` never changes. `enabled: false` turns the rule off and keeps it. New conditions are checked like in Create a rule. Needs the `channels:write` permission.",
+        "tags": [
+          "Rules"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the rule. Its `key` does not change: past results name the rule by it."
+            },
+            "required": true,
+            "description": "The ID of the rule. Its `key` does not change: past results name the rule by it."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "A short name, for example \"Reject severe toxicity\"."
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "One sentence on what the rule is for."
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The order rules run in: lower runs first."
+                  },
+                  "enabled": {
+                    "description": "False turns the rule off and keeps it. Delete a rule to remove it.",
+                    "type": "boolean"
+                  },
+                  "conditions": {
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "type": "array",
+                    "items": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RuleCondition"
+                      }
+                    },
+                    "description": "The conditions, as one group: every condition in it must match (AND). Write it as a list in a list: `[[{ \"field\": \"policy.toxicity.score\", \"operator\": \"gte\", \"value\": 0.9 }]]`. For \"this or that\", make one rule for each."
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "review",
+                      "allow",
+                      "reject"
+                    ],
+                    "description": "What content gets when the rule matches: `allow`, `review` or `reject`."
+                  }
+                }
+              },
+              "example": {
+                "enabled": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rule updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "rules",
+        "x-speakeasy-name-override": "update",
+        "x-speakeasy-mcp": {
+          "title": "Update a rule",
+          "scopes": [
+            "destructive"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        }
+      },
+      "delete": {
+        "operationId": "deleteRule",
+        "summary": "Delete a rule",
+        "description": "Delete a rule. To stop a rule but keep it, set `enabled: false` with Update a rule. Needs the `channels:write` permission.",
+        "tags": [
+          "Rules"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the rule."
+            },
+            "required": true,
+            "description": "The ID of the rule."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rule deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean",
+                      "description": "Whether the rule was deleted."
+                    },
+                    "id": {
+                      "type": "string",
+                      "description": "The ID of the rule."
+                    }
+                  },
+                  "required": [
+                    "deleted",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "rules",
+        "x-speakeasy-name-override": "delete",
+        "x-speakeasy-mcp": {
+          "title": "Delete a rule",
+          "scopes": [
+            "destructive"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        }
+      }
+    },
+    "/channels/{id}/rules/fields": {
+      "get": {
+        "operationId": "getRuleFields",
+        "summary": "Get rule fields",
+        "description": "List what a rule condition on this channel can read: each policy's flagged, detected and score fields (and sub-labels), author trust level and status, severity, insights and casebook signals. The policy fields follow the channel's policies, so turn a policy on before a rule reads it. Needs the `channels:read` permission.",
+        "tags": [
+          "Rules"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the channel."
+            },
+            "required": true,
+            "description": "The ID of the channel."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rule fields retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RuleField"
+                      },
+                      "description": "The fields a rule condition on this channel can read. They follow the channel's policies."
+                    }
+                  },
+                  "required": [
+                    "fields"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "rules",
+        "x-speakeasy-name-override": "fields",
+        "x-speakeasy-mcp": {
+          "title": "Get rule fields",
+          "scopes": [
+            "read"
+          ],
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      }
+    },
+    "/channels/{id}/rules/simulate": {
+      "post": {
+        "operationId": "simulateRules",
+        "summary": "Simulate rules",
+        "description": "Run a set of rules over the channel's recent requests and compare the actions with what those requests got. Nothing is saved. The rules are checked like in Create a rule, so a mistake fails here. Use it to check a rule before you create or change it. Needs the `channels:read` permission.",
+        "tags": [
+          "Rules"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The ID of the channel."
+            },
+            "required": true,
+            "description": "The ID of the channel."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "description": "A short name, for example \"Reject severe toxicity\"."
+                        },
+                        "priority": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "The order rules run in: lower runs first."
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "conditions": {
+                          "minItems": 1,
+                          "maxItems": 1,
+                          "type": "array",
+                          "items": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "$ref": "#/components/schemas/RuleCondition"
+                            }
+                          },
+                          "description": "The conditions, as one group: every condition in it must match (AND). Write it as a list in a list: `[[{ \"field\": \"policy.toxicity.score\", \"operator\": \"gte\", \"value\": 0.9 }]]`. For \"this or that\", make one rule for each."
+                        },
+                        "action": {
+                          "type": "string",
+                          "enum": [
+                            "review",
+                            "allow",
+                            "reject"
+                          ],
+                          "description": "What content gets when the rule matches: `allow`, `review` or `reject`."
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "conditions",
+                        "action"
+                      ]
+                    },
+                    "description": "The full set of rules to try, in place of the channel's rules. To try one new rule, send the channel's current rules plus the new one."
+                  },
+                  "evaluationMode": {
+                    "description": "How the rules combine. Defaults to the channel's `ruleEvaluationMode`.",
+                    "type": "string",
+                    "enum": [
+                      "MOST_RESTRICTIVE",
+                      "FIRST_MATCH"
+                    ]
+                  }
+                },
+                "required": [
+                  "rules"
+                ]
+              },
+              "example": {
+                "rules": [
+                  {
+                    "name": "Reject severe toxicity",
+                    "conditions": [
+                      [
+                        {
+                          "field": "policy.toxicity.score",
+                          "operator": "gte",
+                          "value": 0.9
+                        }
+                      ]
+                    ],
+                    "action": "reject"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Simulation finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "actual": {
+                      "type": "object",
+                      "properties": {
+                        "allow": {
+                          "type": "integer"
+                        },
+                        "review": {
+                          "type": "integer"
+                        },
+                        "reject": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "allow",
+                        "review",
+                        "reject"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What the sample got from the rules the channel ran at the time."
+                    },
+                    "simulated": {
+                      "type": "object",
+                      "properties": {
+                        "allow": {
+                          "type": "integer"
+                        },
+                        "review": {
+                          "type": "integer"
+                        },
+                        "reject": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "allow",
+                        "review",
+                        "reject"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What the sample would get from the rules you sent."
+                    },
+                    "sampleSize": {
+                      "type": "integer",
+                      "description": "How many of the channel's recent requests were checked. 0 when it has none."
+                    },
+                    "timeRange": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "When the sampled requests were made."
+                    }
+                  },
+                  "required": [
+                    "actual",
+                    "simulated",
+                    "sampleSize",
+                    "timeRange"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "rules",
+        "x-speakeasy-name-override": "simulate",
+        "x-speakeasy-mcp": {
+          "title": "Simulate rules",
+          "scopes": [
+            "write"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      }
+    },
     "/stream": {
       "get": {
         "tags": [
@@ -13381,6 +15715,58 @@
   },
   "components": {
     "schemas": {
+      "RuleCondition": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the condition reads: a field from Get rule fields, for example `policy.toxicity.score` or `author.trust_level`."
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "eq",
+              "neq",
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "in",
+              "not_in"
+            ],
+            "description": "How to compare. The field's `operators` in Get rule fields lists the ones it takes."
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              }
+            ],
+            "description": "The value to compare with. Scores are 0 to 1, so 80% is `0.8`; fields with `format: integer` are plain counts. Use a list with `in` and `not_in`."
+          }
+        },
+        "required": [
+          "field",
+          "operator",
+          "value"
+        ]
+      },
       "PublicAuthor": {
         "type": "object",
         "properties": {
@@ -14459,6 +16845,55 @@
             "type": "boolean",
             "description": "Whether frames are spread evenly across the whole video."
           },
+          "ruleEvaluationMode": {
+            "type": "string",
+            "enum": [
+              "MOST_RESTRICTIVE",
+              "FIRST_MATCH"
+            ],
+            "description": "`FIRST_MATCH`: the first matching rule, by priority, decides the action. `MOST_RESTRICTIVE`: every matching rule counts, and the strictest action wins."
+          },
+          "ruleDefaultAction": {
+            "type": "string",
+            "enum": [
+              "review",
+              "allow",
+              "reject"
+            ],
+            "description": "The action when no rule matches."
+          },
+          "severityTriageEnabled": {
+            "type": "boolean",
+            "description": "Whether the severity score decides the action after the custom rules: reject at `severityThresholdBlock`, review at `severityThresholdReview`."
+          },
+          "severityThresholdReview": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The severity score (0 to 100) at which content goes to review."
+          },
+          "severityThresholdBlock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The severity score (0 to 100) at which content is rejected."
+          },
+          "casebookRuleEnabled": {
+            "type": "boolean",
+            "description": "Whether the project's casebook (past moderator decisions on similar content) decides the action on this channel. Needs a plan with the casebook."
+          },
+          "casebookRulePosition": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the casebook rule runs: the number of custom rules that run before it. Null runs it after all custom rules, just before severity triage."
+          },
           "createdAt": {
             "description": "When the channel was created.",
             "type": "string"
@@ -14488,8 +16923,405 @@
           "frameCaptureInterval",
           "maxFramesPerVideo",
           "spreadFrames",
+          "ruleEvaluationMode",
+          "ruleDefaultAction",
+          "severityTriageEnabled",
+          "severityThresholdReview",
+          "severityThresholdBlock",
+          "casebookRuleEnabled",
+          "casebookRulePosition",
           "createdAt",
           "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ChannelPolicy": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Names the policy in an update. The policy ID, or `custom_model:<id>` and `ai_agent:<id>` for models."
+          },
+          "id": {
+            "type": "string",
+            "description": "The policy ID, for example `toxicity`."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "classifier",
+              "insight",
+              "entity",
+              "custom_model",
+              "ai_agent"
+            ],
+            "description": "`classifier` scores content and can flag it. `insight` only reports (sentiment, language, tone). `entity` finds and masks entities (PII, URLs). `custom_model` and `ai_agent` are models made for the organization."
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the channel runs the policy."
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Whether the channel can turn the policy on. See `unavailableReason`."
+          },
+          "unavailableReason": {
+            "description": "Why the channel cannot turn the policy on, or null.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "flag": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "description": "Whether the policy flags content. When false, the policy only scores it."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the policy flags content. When false, the policy only scores it. Null for insights."
+          },
+          "threshold": {
+            "description": "The score (0 to 1) at which the policy flags. Null uses the model default.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "settings": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Settings of this policy type, for example `entities` for PII masking or `allowlistWordlistIds` for URL risk. Empty for most policies."
+          },
+          "upgradeTo": {
+            "description": "For a legacy policy: the policy that replaces it. Move to it with Upgrade a channel policy. Null for current policies.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "id",
+          "type",
+          "title",
+          "description",
+          "enabled",
+          "available",
+          "unavailableReason",
+          "flag",
+          "threshold",
+          "settings",
+          "upgradeTo"
+        ],
+        "additionalProperties": false
+      },
+      "ChannelGuideline": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The guideline key. It names the guideline in results and rules."
+          },
+          "instructions": {
+            "type": "string",
+            "description": "What the guideline flags, in plain words."
+          },
+          "flag": {
+            "type": "boolean",
+            "description": "Whether the policy flags content. When false, the policy only scores it."
+          },
+          "threshold": {
+            "description": "The score (0 to 1) at which the guideline flags. Null uses the model default.",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "instructions",
+          "flag",
+          "threshold"
+        ],
+        "additionalProperties": false
+      },
+      "ChannelWordlist": {
+        "type": "object",
+        "properties": {
+          "wordlistId": {
+            "type": "string",
+            "description": "The ID of the wordlist."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the channel uses the wordlist."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "BLOCK_LIST",
+              "REQUIRE_LIST",
+              "PASS_LIST"
+            ],
+            "description": "`BLOCK_LIST` flags content that matches. `REQUIRE_LIST` flags content that does not match. `PASS_LIST` never flags, but still returns matches and masks them."
+          },
+          "mask": {
+            "description": "The text that replaces a match, for example `***`. Null does not mask.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How close a word must be to match: 1 is an exact match, lower values also match similar words."
+          }
+        },
+        "required": [
+          "wordlistId",
+          "name",
+          "key",
+          "enabled",
+          "type",
+          "mask",
+          "threshold"
+        ],
+        "additionalProperties": false
+      },
+      "Rule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ID of the rule."
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The ID of the channel the rule is on."
+          },
+          "key": {
+            "type": "string",
+            "description": "Names the rule. Unique in the channel. When the rule decides, results show `rule:<key>` in `recommendation.reason_codes`."
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The order rules run in: lower runs first."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the rule runs. A rule that is off is kept."
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "eq",
+                      "neq",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte",
+                      "in",
+                      "not_in",
+                      "exists"
+                    ]
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "operator",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "description": "The conditions, as a list of groups. Every condition in a group must match (AND); the rule matches when any group matches (OR)."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "review",
+              "allow",
+              "reject"
+            ],
+            "description": "What content gets when the rule matches: `allow`, `review` or `reject`."
+          },
+          "warning": {
+            "description": "Set when the rule reads fields the channel does not have, for example a policy that is off. Those conditions never match.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "channelId",
+          "key",
+          "name",
+          "description",
+          "priority",
+          "enabled",
+          "conditions",
+          "action",
+          "warning",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "RuleField": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The value for `field` in a condition."
+          },
+          "label": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "description": "What the field belongs to, for example a policy or \"Author\"."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "boolean",
+              "number",
+              "string",
+              "enum",
+              "ordinal_enum"
+            ],
+            "description": "The kind of value. Numbers are 0 to 1 scores unless `format` is `integer`."
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "integer"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`integer` for plain counts, such as days or redirects."
+          },
+          "operators": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "eq",
+                "neq",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "in",
+                "not_in"
+              ]
+            },
+            "description": "The operators this field takes."
+          },
+          "values": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For enums: the values the field can have."
+          }
+        },
+        "required": [
+          "field",
+          "label",
+          "group",
+          "type",
+          "format",
+          "operators",
+          "values"
         ],
         "additionalProperties": false
       },
@@ -16586,12 +19418,13 @@
             "type": "string",
             "enum": [
               "invalid_request",
+              "rule_key_taken",
               "project_id_required",
               "project_name_ambiguous",
               "validation_failed"
             ],
             "x-speakeasy-unknown-values": "allow",
-            "description": "Exactly what went wrong. Stable; safe to branch on. New codes may be added.\n\n- `invalid_request`: A parameter is invalid. `message` says which one.\n- `project_id_required`: An organization key called a project endpoint without naming the project in `Project-Id`, and the key reaches more than one project. `message` lists the projects it reaches.\n- `project_name_ambiguous`: The name in `Project-Id` fits more than one project the key reaches. `message` lists them; name the project by ID instead.\n- `validation_failed`: The request body does not match the schema. `issues` lists each problem with its `path`.",
+            "description": "Exactly what went wrong. Stable; safe to branch on. New codes may be added.\n\n- `invalid_request`: A parameter is invalid. `message` says which one.\n- `rule_key_taken`: The channel already has a rule with this key.\n- `project_id_required`: An organization key called a project endpoint without naming the project in `Project-Id`, and the key reaches more than one project. `message` lists the projects it reaches.\n- `project_name_ambiguous`: The name in `Project-Id` fits more than one project the key reaches. `message` lists them; name the project by ID instead.\n- `validation_failed`: The request body does not match the schema. `issues` lists each problem with its `path`.",
             "example": "invalid_request"
           },
           "message": {
@@ -16693,13 +19526,14 @@
               "account_disabled",
               "quota_exceeded",
               "plan_feature_unavailable",
+              "campaigns_not_enabled",
               "plan_limit_exceeded",
               "organization_key_required",
               "missing_key_permission",
               "project_not_reachable"
             ],
             "x-speakeasy-unknown-values": "allow",
-            "description": "Exactly what went wrong. Stable; safe to branch on. New codes may be added.\n\n- `permission_denied`: The API key cannot perform this request.\n- `account_disabled`: The organization account is disabled.\n- `quota_exceeded`: The organization has used all API requests on its plan.\n- `plan_feature_unavailable`: The current plan does not include this feature.\n- `plan_limit_exceeded`: The request goes over a limit of the current plan.\n- `organization_key_required`: This endpoint needs an organization API key, but a project key was used.\n- `missing_key_permission`: The organization key does not have the permission this endpoint needs.\n- `project_not_reachable`: The organization key is limited to other projects.",
+            "description": "Exactly what went wrong. Stable; safe to branch on. New codes may be added.\n\n- `permission_denied`: The API key cannot perform this request.\n- `account_disabled`: The organization account is disabled.\n- `quota_exceeded`: The organization has used all API requests on its plan.\n- `plan_feature_unavailable`: The current plan does not include this feature.\n- `campaigns_not_enabled`: The campaign add-on is switched off for the project.\n- `plan_limit_exceeded`: The request goes over a limit of the current plan.\n- `organization_key_required`: This endpoint needs an organization API key, but a project key was used.\n- `missing_key_permission`: The organization key does not have the permission this endpoint needs.\n- `project_not_reachable`: The organization key is limited to other projects.",
             "example": "permission_denied"
           },
           "message": {
@@ -16752,11 +19586,14 @@
               "queue_item_not_found",
               "wordlist_not_found",
               "webhook_not_found",
+              "rule_not_found",
               "project_not_found",
-              "channel_not_found"
+              "channel_not_found",
+              "campaign_not_found",
+              "brand_not_found"
             ],
             "x-speakeasy-unknown-values": "allow",
-            "description": "Exactly what went wrong. Stable; safe to branch on. New codes may be added.\n\n- `resource_not_found`: The resource does not exist.\n- `action_not_found`: The action does not exist.\n- `author_not_found`: The author does not exist.\n- `queue_not_found`: The review queue does not exist.\n- `queue_item_not_found`: The queue item does not exist in the project.\n- `wordlist_not_found`: The wordlist does not exist.\n- `webhook_not_found`: The webhook does not exist.\n- `project_not_found`: The project does not exist.\n- `channel_not_found`: The channel does not exist.",
+            "description": "Exactly what went wrong. Stable; safe to branch on. New codes may be added.\n\n- `resource_not_found`: The resource does not exist.\n- `action_not_found`: The action does not exist.\n- `author_not_found`: The author does not exist.\n- `queue_not_found`: The review queue does not exist.\n- `queue_item_not_found`: The queue item does not exist in the project.\n- `wordlist_not_found`: The wordlist does not exist.\n- `webhook_not_found`: The webhook does not exist.\n- `rule_not_found`: The rule does not exist.\n- `project_not_found`: The project does not exist.\n- `channel_not_found`: The channel does not exist.\n- `campaign_not_found`: The campaign does not exist.\n- `brand_not_found`: The brand does not exist.",
             "example": "resource_not_found"
           },
           "message": {

@@ -640,19 +640,59 @@ func (e *MetaType) UnmarshalJSON(data []byte) error {
 	}
 }
 
-// ActionRequest - Your recommendation for the content: allow, review, or reject.
-type ActionRequest string
+// CampaignRequest - The messaging campaign (10DLC) that sends this message. Requires the campaign add-on.
+type CampaignRequest struct {
+	// Your ID for the campaign, for example the TCR campaign ID. The campaign is created the first time we see it.
+	ID string `json:"id"`
+	// Your ID for the brand that owns the campaign, for example the TCR brand ID.
+	BrandID *string `json:"brandId,omitzero"`
+	// The ID of the account in your system that sends for this campaign.
+	AccountID *string `json:"accountId,omitzero"`
+	// The ID of the sub-account in your system that sends for this campaign.
+	SubAccountID *string `json:"subAccountId,omitzero"`
+}
+
+func (c *CampaignRequest) GetID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ID
+}
+
+func (c *CampaignRequest) GetBrandID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.BrandID
+}
+
+func (c *CampaignRequest) GetAccountID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.AccountID
+}
+
+func (c *CampaignRequest) GetSubAccountID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.SubAccountID
+}
+
+// ClientActionAction - Your recommendation for the content: allow, review, or reject.
+type ClientActionAction string
 
 const (
-	ActionRequestReview ActionRequest = "review"
-	ActionRequestAllow  ActionRequest = "allow"
-	ActionRequestReject ActionRequest = "reject"
+	ClientActionActionReview ClientActionAction = "review"
+	ClientActionActionAllow  ClientActionAction = "allow"
+	ClientActionActionReject ClientActionAction = "reject"
 )
 
-func (e ActionRequest) ToPointer() *ActionRequest {
+func (e ClientActionAction) ToPointer() *ClientActionAction {
 	return &e
 }
-func (e *ActionRequest) UnmarshalJSON(data []byte) error {
+func (e *ClientActionAction) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
@@ -663,10 +703,10 @@ func (e *ActionRequest) UnmarshalJSON(data []byte) error {
 	case "allow":
 		fallthrough
 	case "reject":
-		*e = ActionRequest(v)
+		*e = ClientActionAction(v)
 		return nil
 	default:
-		return fmt.Errorf("invalid value for ActionRequest: %v", v)
+		return fmt.Errorf("invalid value for ClientActionAction: %v", v)
 	}
 }
 
@@ -700,7 +740,7 @@ func (e *Behavior) UnmarshalJSON(data []byte) error {
 // ClientAction - A recommendation from your own client-side flagging (e.g. a banned-IP list or a third-party tool). Feeds the rules engine and can escalate or override the recommended action. Does not change whether our analysis flagged the content.
 type ClientAction struct {
 	// Your recommendation for the content: allow, review, or reject.
-	Action ActionRequest `json:"action"`
+	Action ClientActionAction `json:"action"`
 	// How your recommendation combines with ours. Defaults to 'escalate', which only applies it when stricter than ours; 'override' replaces ours outright.
 	Behavior *Behavior `json:"behavior,omitzero"`
 	// Where your recommendation came from, e.g. "banned-ip".
@@ -709,9 +749,9 @@ type ClientAction struct {
 	Reason *string `json:"reason,omitzero"`
 }
 
-func (c *ClientAction) GetAction() ActionRequest {
+func (c *ClientAction) GetAction() ClientActionAction {
 	if c == nil {
-		return ActionRequest("")
+		return ClientActionAction("")
 	}
 	return c.Action
 }
@@ -737,7 +777,7 @@ func (c *ClientAction) GetReason() *string {
 	return c.Reason
 }
 
-type Guideline struct {
+type SubmitContentGuideline struct {
 	Flag      bool     `json:"flag"`
 	Threshold *float64 `json:"threshold,omitzero"`
 	//lint:ignore U1000 accessed via reflection for JSON marshaling
@@ -746,47 +786,47 @@ type Guideline struct {
 	GuidelineKey string `json:"guidelineKey"`
 }
 
-func (g Guideline) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(g, "", false)
+func (s SubmitContentGuideline) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(s, "", false)
 }
 
-func (g *Guideline) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &g, "", false, nil); err != nil {
+func (s *SubmitContentGuideline) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &s, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (g *Guideline) GetFlag() bool {
-	if g == nil {
+func (s *SubmitContentGuideline) GetFlag() bool {
+	if s == nil {
 		return false
 	}
-	return g.Flag
+	return s.Flag
 }
 
-func (g *Guideline) GetThreshold() *float64 {
-	if g == nil {
+func (s *SubmitContentGuideline) GetThreshold() *float64 {
+	if s == nil {
 		return nil
 	}
-	return g.Threshold
+	return s.Threshold
 }
 
-func (g *Guideline) GetID() string {
+func (s *SubmitContentGuideline) GetID() string {
 	return "guideline"
 }
 
-func (g *Guideline) GetInstructions() string {
-	if g == nil {
+func (s *SubmitContentGuideline) GetInstructions() string {
+	if s == nil {
 		return ""
 	}
-	return g.Instructions
+	return s.Instructions
 }
 
-func (g *Guideline) GetGuidelineKey() string {
-	if g == nil {
+func (s *SubmitContentGuideline) GetGuidelineKey() string {
+	if s == nil {
 		return ""
 	}
-	return g.GuidelineKey
+	return s.GuidelineKey
 }
 
 type URLRisk struct {
@@ -2403,459 +2443,459 @@ func (t *Toxicity) GetID() string {
 	return "toxicity"
 }
 
-type PolicyRequestType string
+type SubmitContentPolicyRequestType string
 
 const (
-	PolicyRequestTypeToxicity            PolicyRequestType = "toxicity"
-	PolicyRequestTypePersonalInformation PolicyRequestType = "personal_information"
-	PolicyRequestTypeHate                PolicyRequestType = "hate"
-	PolicyRequestTypeIllicit             PolicyRequestType = "illicit"
-	PolicyRequestTypeIllicitDrugs        PolicyRequestType = "illicit_drugs"
-	PolicyRequestTypeIllicitAlcohol      PolicyRequestType = "illicit_alcohol"
-	PolicyRequestTypeIllicitFirearms     PolicyRequestType = "illicit_firearms"
-	PolicyRequestTypeIllicitTobacco      PolicyRequestType = "illicit_tobacco"
-	PolicyRequestTypeIllicitGambling     PolicyRequestType = "illicit_gambling"
-	PolicyRequestTypeCannabis            PolicyRequestType = "cannabis"
-	PolicyRequestTypeAdult               PolicyRequestType = "adult"
-	PolicyRequestTypeCrypto              PolicyRequestType = "crypto"
-	PolicyRequestTypeSexual              PolicyRequestType = "sexual"
-	PolicyRequestTypeSexualMinors        PolicyRequestType = "sexual_minors"
-	PolicyRequestTypeProfanity           PolicyRequestType = "profanity"
-	PolicyRequestTypeViolence            PolicyRequestType = "violence"
-	PolicyRequestTypeSelfHarm            PolicyRequestType = "self_harm"
-	PolicyRequestTypeSpam                PolicyRequestType = "spam"
-	PolicyRequestTypeLowQuality          PolicyRequestType = "low_quality"
-	PolicyRequestTypeFaceDetection       PolicyRequestType = "face_detection"
-	PolicyRequestTypeSelfPromotion       PolicyRequestType = "self_promotion"
-	PolicyRequestTypePolitical           PolicyRequestType = "political"
-	PolicyRequestTypeReligion            PolicyRequestType = "religion"
-	PolicyRequestTypeThreat              PolicyRequestType = "threat"
-	PolicyRequestTypeSexualSolicitation  PolicyRequestType = "sexual_solicitation"
-	PolicyRequestTypeChannelCircumvent   PolicyRequestType = "channel_circumvent"
-	PolicyRequestTypeIllegalTrade        PolicyRequestType = "illegal_trade"
-	PolicyRequestTypeAlcohol             PolicyRequestType = "alcohol"
-	PolicyRequestTypeDrugs               PolicyRequestType = "drugs"
-	PolicyRequestTypeGambling            PolicyRequestType = "gambling"
-	PolicyRequestTypeTobacco             PolicyRequestType = "tobacco"
-	PolicyRequestTypeWeapons             PolicyRequestType = "weapons"
-	PolicyRequestTypePromotion           PolicyRequestType = "promotion"
-	PolicyRequestTypeExtremism           PolicyRequestType = "extremism"
-	PolicyRequestTypeCodeAbuse           PolicyRequestType = "code_abuse"
-	PolicyRequestTypeUnicodeSpoofing     PolicyRequestType = "unicode_spoofing"
-	PolicyRequestTypePii                 PolicyRequestType = "pii"
-	PolicyRequestTypeURLObj              PolicyRequestType = "url"
-	PolicyRequestTypeURLRisk             PolicyRequestType = "url_risk"
-	PolicyRequestTypeGuideline           PolicyRequestType = "guideline"
+	SubmitContentPolicyRequestTypeToxicity            SubmitContentPolicyRequestType = "toxicity"
+	SubmitContentPolicyRequestTypePersonalInformation SubmitContentPolicyRequestType = "personal_information"
+	SubmitContentPolicyRequestTypeHate                SubmitContentPolicyRequestType = "hate"
+	SubmitContentPolicyRequestTypeIllicit             SubmitContentPolicyRequestType = "illicit"
+	SubmitContentPolicyRequestTypeIllicitDrugs        SubmitContentPolicyRequestType = "illicit_drugs"
+	SubmitContentPolicyRequestTypeIllicitAlcohol      SubmitContentPolicyRequestType = "illicit_alcohol"
+	SubmitContentPolicyRequestTypeIllicitFirearms     SubmitContentPolicyRequestType = "illicit_firearms"
+	SubmitContentPolicyRequestTypeIllicitTobacco      SubmitContentPolicyRequestType = "illicit_tobacco"
+	SubmitContentPolicyRequestTypeIllicitGambling     SubmitContentPolicyRequestType = "illicit_gambling"
+	SubmitContentPolicyRequestTypeCannabis            SubmitContentPolicyRequestType = "cannabis"
+	SubmitContentPolicyRequestTypeAdult               SubmitContentPolicyRequestType = "adult"
+	SubmitContentPolicyRequestTypeCrypto              SubmitContentPolicyRequestType = "crypto"
+	SubmitContentPolicyRequestTypeSexual              SubmitContentPolicyRequestType = "sexual"
+	SubmitContentPolicyRequestTypeSexualMinors        SubmitContentPolicyRequestType = "sexual_minors"
+	SubmitContentPolicyRequestTypeProfanity           SubmitContentPolicyRequestType = "profanity"
+	SubmitContentPolicyRequestTypeViolence            SubmitContentPolicyRequestType = "violence"
+	SubmitContentPolicyRequestTypeSelfHarm            SubmitContentPolicyRequestType = "self_harm"
+	SubmitContentPolicyRequestTypeSpam                SubmitContentPolicyRequestType = "spam"
+	SubmitContentPolicyRequestTypeLowQuality          SubmitContentPolicyRequestType = "low_quality"
+	SubmitContentPolicyRequestTypeFaceDetection       SubmitContentPolicyRequestType = "face_detection"
+	SubmitContentPolicyRequestTypeSelfPromotion       SubmitContentPolicyRequestType = "self_promotion"
+	SubmitContentPolicyRequestTypePolitical           SubmitContentPolicyRequestType = "political"
+	SubmitContentPolicyRequestTypeReligion            SubmitContentPolicyRequestType = "religion"
+	SubmitContentPolicyRequestTypeThreat              SubmitContentPolicyRequestType = "threat"
+	SubmitContentPolicyRequestTypeSexualSolicitation  SubmitContentPolicyRequestType = "sexual_solicitation"
+	SubmitContentPolicyRequestTypeChannelCircumvent   SubmitContentPolicyRequestType = "channel_circumvent"
+	SubmitContentPolicyRequestTypeIllegalTrade        SubmitContentPolicyRequestType = "illegal_trade"
+	SubmitContentPolicyRequestTypeAlcohol             SubmitContentPolicyRequestType = "alcohol"
+	SubmitContentPolicyRequestTypeDrugs               SubmitContentPolicyRequestType = "drugs"
+	SubmitContentPolicyRequestTypeGambling            SubmitContentPolicyRequestType = "gambling"
+	SubmitContentPolicyRequestTypeTobacco             SubmitContentPolicyRequestType = "tobacco"
+	SubmitContentPolicyRequestTypeWeapons             SubmitContentPolicyRequestType = "weapons"
+	SubmitContentPolicyRequestTypePromotion           SubmitContentPolicyRequestType = "promotion"
+	SubmitContentPolicyRequestTypeExtremism           SubmitContentPolicyRequestType = "extremism"
+	SubmitContentPolicyRequestTypeCodeAbuse           SubmitContentPolicyRequestType = "code_abuse"
+	SubmitContentPolicyRequestTypeUnicodeSpoofing     SubmitContentPolicyRequestType = "unicode_spoofing"
+	SubmitContentPolicyRequestTypePii                 SubmitContentPolicyRequestType = "pii"
+	SubmitContentPolicyRequestTypeURLObj              SubmitContentPolicyRequestType = "url"
+	SubmitContentPolicyRequestTypeURLRisk             SubmitContentPolicyRequestType = "url_risk"
+	SubmitContentPolicyRequestTypeGuideline           SubmitContentPolicyRequestType = "guideline"
 )
 
-type PolicyRequest struct {
-	Toxicity             *Toxicity             `queryParam:"inline" union:"member"`
-	PersonalInformation  *PersonalInformation  `queryParam:"inline" union:"member"`
-	Hate                 *Hate                 `queryParam:"inline" union:"member"`
-	Illicit              *Illicit              `queryParam:"inline" union:"member"`
-	IllicitDrugs         *IllicitDrugs         `queryParam:"inline" union:"member"`
-	IllicitAlcohol       *IllicitAlcohol       `queryParam:"inline" union:"member"`
-	IllicitFirearms      *IllicitFirearms      `queryParam:"inline" union:"member"`
-	IllicitTobacco       *IllicitTobacco       `queryParam:"inline" union:"member"`
-	IllicitGambling      *IllicitGambling      `queryParam:"inline" union:"member"`
-	Cannabis             *Cannabis             `queryParam:"inline" union:"member"`
-	Adult                *Adult                `queryParam:"inline" union:"member"`
-	Crypto               *Crypto               `queryParam:"inline" union:"member"`
-	Sexual               *Sexual               `queryParam:"inline" union:"member"`
-	SexualMinors         *SexualMinors         `queryParam:"inline" union:"member"`
-	Profanity            *Profanity            `queryParam:"inline" union:"member"`
-	Violence             *Violence             `queryParam:"inline" union:"member"`
-	SelfHarm             *SelfHarm             `queryParam:"inline" union:"member"`
-	Spam                 *Spam                 `queryParam:"inline" union:"member"`
-	LowQualityContent    *LowQualityContent    `queryParam:"inline" union:"member"`
-	FaceDetection        *FaceDetection        `queryParam:"inline" union:"member"`
-	SelfPromotion        *SelfPromotion        `queryParam:"inline" union:"member"`
-	Political            *Political            `queryParam:"inline" union:"member"`
-	Religion             *Religion             `queryParam:"inline" union:"member"`
-	Threat               *Threat               `queryParam:"inline" union:"member"`
-	SexualSolicitation   *SexualSolicitation   `queryParam:"inline" union:"member"`
-	ChannelCircumvention *ChannelCircumvention `queryParam:"inline" union:"member"`
-	IllegalTrade         *IllegalTrade         `queryParam:"inline" union:"member"`
-	Alcohol              *Alcohol              `queryParam:"inline" union:"member"`
-	Drugs                *Drugs                `queryParam:"inline" union:"member"`
-	Gambling             *Gambling             `queryParam:"inline" union:"member"`
-	Tobacco              *Tobacco              `queryParam:"inline" union:"member"`
-	Weapons              *Weapons              `queryParam:"inline" union:"member"`
-	Promotion            *Promotion            `queryParam:"inline" union:"member"`
-	Extremism            *Extremism            `queryParam:"inline" union:"member"`
-	CodeAbuse            *CodeAbuse            `queryParam:"inline" union:"member"`
-	UnicodeSpoofing      *UnicodeSpoofing      `queryParam:"inline" union:"member"`
-	PIIMasking           *PIIMasking           `queryParam:"inline" union:"member"`
-	URLMasking           *URLMasking           `queryParam:"inline" union:"member"`
-	URLRisk              *URLRisk              `queryParam:"inline" union:"member"`
-	Guideline            *Guideline            `queryParam:"inline" union:"member"`
+type SubmitContentPolicyRequest struct {
+	Toxicity               *Toxicity               `queryParam:"inline" union:"member"`
+	PersonalInformation    *PersonalInformation    `queryParam:"inline" union:"member"`
+	Hate                   *Hate                   `queryParam:"inline" union:"member"`
+	Illicit                *Illicit                `queryParam:"inline" union:"member"`
+	IllicitDrugs           *IllicitDrugs           `queryParam:"inline" union:"member"`
+	IllicitAlcohol         *IllicitAlcohol         `queryParam:"inline" union:"member"`
+	IllicitFirearms        *IllicitFirearms        `queryParam:"inline" union:"member"`
+	IllicitTobacco         *IllicitTobacco         `queryParam:"inline" union:"member"`
+	IllicitGambling        *IllicitGambling        `queryParam:"inline" union:"member"`
+	Cannabis               *Cannabis               `queryParam:"inline" union:"member"`
+	Adult                  *Adult                  `queryParam:"inline" union:"member"`
+	Crypto                 *Crypto                 `queryParam:"inline" union:"member"`
+	Sexual                 *Sexual                 `queryParam:"inline" union:"member"`
+	SexualMinors           *SexualMinors           `queryParam:"inline" union:"member"`
+	Profanity              *Profanity              `queryParam:"inline" union:"member"`
+	Violence               *Violence               `queryParam:"inline" union:"member"`
+	SelfHarm               *SelfHarm               `queryParam:"inline" union:"member"`
+	Spam                   *Spam                   `queryParam:"inline" union:"member"`
+	LowQualityContent      *LowQualityContent      `queryParam:"inline" union:"member"`
+	FaceDetection          *FaceDetection          `queryParam:"inline" union:"member"`
+	SelfPromotion          *SelfPromotion          `queryParam:"inline" union:"member"`
+	Political              *Political              `queryParam:"inline" union:"member"`
+	Religion               *Religion               `queryParam:"inline" union:"member"`
+	Threat                 *Threat                 `queryParam:"inline" union:"member"`
+	SexualSolicitation     *SexualSolicitation     `queryParam:"inline" union:"member"`
+	ChannelCircumvention   *ChannelCircumvention   `queryParam:"inline" union:"member"`
+	IllegalTrade           *IllegalTrade           `queryParam:"inline" union:"member"`
+	Alcohol                *Alcohol                `queryParam:"inline" union:"member"`
+	Drugs                  *Drugs                  `queryParam:"inline" union:"member"`
+	Gambling               *Gambling               `queryParam:"inline" union:"member"`
+	Tobacco                *Tobacco                `queryParam:"inline" union:"member"`
+	Weapons                *Weapons                `queryParam:"inline" union:"member"`
+	Promotion              *Promotion              `queryParam:"inline" union:"member"`
+	Extremism              *Extremism              `queryParam:"inline" union:"member"`
+	CodeAbuse              *CodeAbuse              `queryParam:"inline" union:"member"`
+	UnicodeSpoofing        *UnicodeSpoofing        `queryParam:"inline" union:"member"`
+	PIIMasking             *PIIMasking             `queryParam:"inline" union:"member"`
+	URLMasking             *URLMasking             `queryParam:"inline" union:"member"`
+	URLRisk                *URLRisk                `queryParam:"inline" union:"member"`
+	SubmitContentGuideline *SubmitContentGuideline `queryParam:"inline" union:"member"`
 
-	Type PolicyRequestType
+	Type SubmitContentPolicyRequestType
 }
 
-func CreatePolicyRequestToxicity(toxicity Toxicity) PolicyRequest {
-	typ := PolicyRequestTypeToxicity
+func CreateSubmitContentPolicyRequestToxicity(toxicity Toxicity) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeToxicity
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Toxicity: &toxicity,
 		Type:     typ,
 	}
 }
 
-func CreatePolicyRequestPersonalInformation(personalInformation PersonalInformation) PolicyRequest {
-	typ := PolicyRequestTypePersonalInformation
+func CreateSubmitContentPolicyRequestPersonalInformation(personalInformation PersonalInformation) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypePersonalInformation
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		PersonalInformation: &personalInformation,
 		Type:                typ,
 	}
 }
 
-func CreatePolicyRequestHate(hate Hate) PolicyRequest {
-	typ := PolicyRequestTypeHate
+func CreateSubmitContentPolicyRequestHate(hate Hate) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeHate
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Hate: &hate,
 		Type: typ,
 	}
 }
 
-func CreatePolicyRequestIllicit(illicit Illicit) PolicyRequest {
-	typ := PolicyRequestTypeIllicit
+func CreateSubmitContentPolicyRequestIllicit(illicit Illicit) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeIllicit
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Illicit: &illicit,
 		Type:    typ,
 	}
 }
 
-func CreatePolicyRequestIllicitDrugs(illicitDrugs IllicitDrugs) PolicyRequest {
-	typ := PolicyRequestTypeIllicitDrugs
+func CreateSubmitContentPolicyRequestIllicitDrugs(illicitDrugs IllicitDrugs) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeIllicitDrugs
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		IllicitDrugs: &illicitDrugs,
 		Type:         typ,
 	}
 }
 
-func CreatePolicyRequestIllicitAlcohol(illicitAlcohol IllicitAlcohol) PolicyRequest {
-	typ := PolicyRequestTypeIllicitAlcohol
+func CreateSubmitContentPolicyRequestIllicitAlcohol(illicitAlcohol IllicitAlcohol) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeIllicitAlcohol
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		IllicitAlcohol: &illicitAlcohol,
 		Type:           typ,
 	}
 }
 
-func CreatePolicyRequestIllicitFirearms(illicitFirearms IllicitFirearms) PolicyRequest {
-	typ := PolicyRequestTypeIllicitFirearms
+func CreateSubmitContentPolicyRequestIllicitFirearms(illicitFirearms IllicitFirearms) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeIllicitFirearms
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		IllicitFirearms: &illicitFirearms,
 		Type:            typ,
 	}
 }
 
-func CreatePolicyRequestIllicitTobacco(illicitTobacco IllicitTobacco) PolicyRequest {
-	typ := PolicyRequestTypeIllicitTobacco
+func CreateSubmitContentPolicyRequestIllicitTobacco(illicitTobacco IllicitTobacco) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeIllicitTobacco
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		IllicitTobacco: &illicitTobacco,
 		Type:           typ,
 	}
 }
 
-func CreatePolicyRequestIllicitGambling(illicitGambling IllicitGambling) PolicyRequest {
-	typ := PolicyRequestTypeIllicitGambling
+func CreateSubmitContentPolicyRequestIllicitGambling(illicitGambling IllicitGambling) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeIllicitGambling
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		IllicitGambling: &illicitGambling,
 		Type:            typ,
 	}
 }
 
-func CreatePolicyRequestCannabis(cannabis Cannabis) PolicyRequest {
-	typ := PolicyRequestTypeCannabis
+func CreateSubmitContentPolicyRequestCannabis(cannabis Cannabis) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeCannabis
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Cannabis: &cannabis,
 		Type:     typ,
 	}
 }
 
-func CreatePolicyRequestAdult(adult Adult) PolicyRequest {
-	typ := PolicyRequestTypeAdult
+func CreateSubmitContentPolicyRequestAdult(adult Adult) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeAdult
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Adult: &adult,
 		Type:  typ,
 	}
 }
 
-func CreatePolicyRequestCrypto(crypto Crypto) PolicyRequest {
-	typ := PolicyRequestTypeCrypto
+func CreateSubmitContentPolicyRequestCrypto(crypto Crypto) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeCrypto
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Crypto: &crypto,
 		Type:   typ,
 	}
 }
 
-func CreatePolicyRequestSexual(sexual Sexual) PolicyRequest {
-	typ := PolicyRequestTypeSexual
+func CreateSubmitContentPolicyRequestSexual(sexual Sexual) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeSexual
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Sexual: &sexual,
 		Type:   typ,
 	}
 }
 
-func CreatePolicyRequestSexualMinors(sexualMinors SexualMinors) PolicyRequest {
-	typ := PolicyRequestTypeSexualMinors
+func CreateSubmitContentPolicyRequestSexualMinors(sexualMinors SexualMinors) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeSexualMinors
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		SexualMinors: &sexualMinors,
 		Type:         typ,
 	}
 }
 
-func CreatePolicyRequestProfanity(profanity Profanity) PolicyRequest {
-	typ := PolicyRequestTypeProfanity
+func CreateSubmitContentPolicyRequestProfanity(profanity Profanity) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeProfanity
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Profanity: &profanity,
 		Type:      typ,
 	}
 }
 
-func CreatePolicyRequestViolence(violence Violence) PolicyRequest {
-	typ := PolicyRequestTypeViolence
+func CreateSubmitContentPolicyRequestViolence(violence Violence) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeViolence
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Violence: &violence,
 		Type:     typ,
 	}
 }
 
-func CreatePolicyRequestSelfHarm(selfHarm SelfHarm) PolicyRequest {
-	typ := PolicyRequestTypeSelfHarm
+func CreateSubmitContentPolicyRequestSelfHarm(selfHarm SelfHarm) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeSelfHarm
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		SelfHarm: &selfHarm,
 		Type:     typ,
 	}
 }
 
-func CreatePolicyRequestSpam(spam Spam) PolicyRequest {
-	typ := PolicyRequestTypeSpam
+func CreateSubmitContentPolicyRequestSpam(spam Spam) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeSpam
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Spam: &spam,
 		Type: typ,
 	}
 }
 
-func CreatePolicyRequestLowQuality(lowQuality LowQualityContent) PolicyRequest {
-	typ := PolicyRequestTypeLowQuality
+func CreateSubmitContentPolicyRequestLowQuality(lowQuality LowQualityContent) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeLowQuality
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		LowQualityContent: &lowQuality,
 		Type:              typ,
 	}
 }
 
-func CreatePolicyRequestFaceDetection(faceDetection FaceDetection) PolicyRequest {
-	typ := PolicyRequestTypeFaceDetection
+func CreateSubmitContentPolicyRequestFaceDetection(faceDetection FaceDetection) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeFaceDetection
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		FaceDetection: &faceDetection,
 		Type:          typ,
 	}
 }
 
-func CreatePolicyRequestSelfPromotion(selfPromotion SelfPromotion) PolicyRequest {
-	typ := PolicyRequestTypeSelfPromotion
+func CreateSubmitContentPolicyRequestSelfPromotion(selfPromotion SelfPromotion) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeSelfPromotion
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		SelfPromotion: &selfPromotion,
 		Type:          typ,
 	}
 }
 
-func CreatePolicyRequestPolitical(political Political) PolicyRequest {
-	typ := PolicyRequestTypePolitical
+func CreateSubmitContentPolicyRequestPolitical(political Political) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypePolitical
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Political: &political,
 		Type:      typ,
 	}
 }
 
-func CreatePolicyRequestReligion(religion Religion) PolicyRequest {
-	typ := PolicyRequestTypeReligion
+func CreateSubmitContentPolicyRequestReligion(religion Religion) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeReligion
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Religion: &religion,
 		Type:     typ,
 	}
 }
 
-func CreatePolicyRequestThreat(threat Threat) PolicyRequest {
-	typ := PolicyRequestTypeThreat
+func CreateSubmitContentPolicyRequestThreat(threat Threat) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeThreat
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Threat: &threat,
 		Type:   typ,
 	}
 }
 
-func CreatePolicyRequestSexualSolicitation(sexualSolicitation SexualSolicitation) PolicyRequest {
-	typ := PolicyRequestTypeSexualSolicitation
+func CreateSubmitContentPolicyRequestSexualSolicitation(sexualSolicitation SexualSolicitation) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeSexualSolicitation
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		SexualSolicitation: &sexualSolicitation,
 		Type:               typ,
 	}
 }
 
-func CreatePolicyRequestChannelCircumvent(channelCircumvent ChannelCircumvention) PolicyRequest {
-	typ := PolicyRequestTypeChannelCircumvent
+func CreateSubmitContentPolicyRequestChannelCircumvent(channelCircumvent ChannelCircumvention) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeChannelCircumvent
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		ChannelCircumvention: &channelCircumvent,
 		Type:                 typ,
 	}
 }
 
-func CreatePolicyRequestIllegalTrade(illegalTrade IllegalTrade) PolicyRequest {
-	typ := PolicyRequestTypeIllegalTrade
+func CreateSubmitContentPolicyRequestIllegalTrade(illegalTrade IllegalTrade) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeIllegalTrade
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		IllegalTrade: &illegalTrade,
 		Type:         typ,
 	}
 }
 
-func CreatePolicyRequestAlcohol(alcohol Alcohol) PolicyRequest {
-	typ := PolicyRequestTypeAlcohol
+func CreateSubmitContentPolicyRequestAlcohol(alcohol Alcohol) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeAlcohol
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Alcohol: &alcohol,
 		Type:    typ,
 	}
 }
 
-func CreatePolicyRequestDrugs(drugs Drugs) PolicyRequest {
-	typ := PolicyRequestTypeDrugs
+func CreateSubmitContentPolicyRequestDrugs(drugs Drugs) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeDrugs
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Drugs: &drugs,
 		Type:  typ,
 	}
 }
 
-func CreatePolicyRequestGambling(gambling Gambling) PolicyRequest {
-	typ := PolicyRequestTypeGambling
+func CreateSubmitContentPolicyRequestGambling(gambling Gambling) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeGambling
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Gambling: &gambling,
 		Type:     typ,
 	}
 }
 
-func CreatePolicyRequestTobacco(tobacco Tobacco) PolicyRequest {
-	typ := PolicyRequestTypeTobacco
+func CreateSubmitContentPolicyRequestTobacco(tobacco Tobacco) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeTobacco
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Tobacco: &tobacco,
 		Type:    typ,
 	}
 }
 
-func CreatePolicyRequestWeapons(weapons Weapons) PolicyRequest {
-	typ := PolicyRequestTypeWeapons
+func CreateSubmitContentPolicyRequestWeapons(weapons Weapons) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeWeapons
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Weapons: &weapons,
 		Type:    typ,
 	}
 }
 
-func CreatePolicyRequestPromotion(promotion Promotion) PolicyRequest {
-	typ := PolicyRequestTypePromotion
+func CreateSubmitContentPolicyRequestPromotion(promotion Promotion) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypePromotion
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Promotion: &promotion,
 		Type:      typ,
 	}
 }
 
-func CreatePolicyRequestExtremism(extremism Extremism) PolicyRequest {
-	typ := PolicyRequestTypeExtremism
+func CreateSubmitContentPolicyRequestExtremism(extremism Extremism) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeExtremism
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		Extremism: &extremism,
 		Type:      typ,
 	}
 }
 
-func CreatePolicyRequestCodeAbuse(codeAbuse CodeAbuse) PolicyRequest {
-	typ := PolicyRequestTypeCodeAbuse
+func CreateSubmitContentPolicyRequestCodeAbuse(codeAbuse CodeAbuse) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeCodeAbuse
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		CodeAbuse: &codeAbuse,
 		Type:      typ,
 	}
 }
 
-func CreatePolicyRequestUnicodeSpoofing(unicodeSpoofing UnicodeSpoofing) PolicyRequest {
-	typ := PolicyRequestTypeUnicodeSpoofing
+func CreateSubmitContentPolicyRequestUnicodeSpoofing(unicodeSpoofing UnicodeSpoofing) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeUnicodeSpoofing
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		UnicodeSpoofing: &unicodeSpoofing,
 		Type:            typ,
 	}
 }
 
-func CreatePolicyRequestPii(pii PIIMasking) PolicyRequest {
-	typ := PolicyRequestTypePii
+func CreateSubmitContentPolicyRequestPii(pii PIIMasking) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypePii
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		PIIMasking: &pii,
 		Type:       typ,
 	}
 }
 
-func CreatePolicyRequestURLObj(urlT URLMasking) PolicyRequest {
-	typ := PolicyRequestTypeURLObj
+func CreateSubmitContentPolicyRequestURLObj(urlT URLMasking) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeURLObj
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		URLMasking: &urlT,
 		Type:       typ,
 	}
 }
 
-func CreatePolicyRequestURLRisk(urlRisk URLRisk) PolicyRequest {
-	typ := PolicyRequestTypeURLRisk
+func CreateSubmitContentPolicyRequestURLRisk(urlRisk URLRisk) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeURLRisk
 
-	return PolicyRequest{
+	return SubmitContentPolicyRequest{
 		URLRisk: &urlRisk,
 		Type:    typ,
 	}
 }
 
-func CreatePolicyRequestGuideline(guideline Guideline) PolicyRequest {
-	typ := PolicyRequestTypeGuideline
+func CreateSubmitContentPolicyRequestGuideline(guideline SubmitContentGuideline) SubmitContentPolicyRequest {
+	typ := SubmitContentPolicyRequestTypeGuideline
 
-	return PolicyRequest{
-		Guideline: &guideline,
-		Type:      typ,
+	return SubmitContentPolicyRequest{
+		SubmitContentGuideline: &guideline,
+		Type:                   typ,
 	}
 }
 
-func (u *PolicyRequest) UnmarshalJSON(data []byte) (err error) {
+func (u *SubmitContentPolicyRequest) UnmarshalJSON(data []byte) (err error) {
 	previous := *u
-	*u = PolicyRequest{}
+	*u = SubmitContentPolicyRequest{}
 	defer func() {
 		if err != nil {
 			*u = previous
@@ -2875,369 +2915,369 @@ func (u *PolicyRequest) UnmarshalJSON(data []byte) (err error) {
 	case "toxicity":
 		toxicity := new(Toxicity)
 		if err := utils.UnmarshalJSON(data, &toxicity, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == toxicity) type Toxicity within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == toxicity) type Toxicity within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Toxicity = toxicity
-		u.Type = PolicyRequestTypeToxicity
+		u.Type = SubmitContentPolicyRequestTypeToxicity
 		return nil
 	case "personal_information":
 		personalInformation := new(PersonalInformation)
 		if err := utils.UnmarshalJSON(data, &personalInformation, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == personal_information) type PersonalInformation within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == personal_information) type PersonalInformation within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.PersonalInformation = personalInformation
-		u.Type = PolicyRequestTypePersonalInformation
+		u.Type = SubmitContentPolicyRequestTypePersonalInformation
 		return nil
 	case "hate":
 		hate := new(Hate)
 		if err := utils.UnmarshalJSON(data, &hate, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == hate) type Hate within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == hate) type Hate within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Hate = hate
-		u.Type = PolicyRequestTypeHate
+		u.Type = SubmitContentPolicyRequestTypeHate
 		return nil
 	case "illicit":
 		illicit := new(Illicit)
 		if err := utils.UnmarshalJSON(data, &illicit, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit) type Illicit within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit) type Illicit within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Illicit = illicit
-		u.Type = PolicyRequestTypeIllicit
+		u.Type = SubmitContentPolicyRequestTypeIllicit
 		return nil
 	case "illicit_drugs":
 		illicitDrugs := new(IllicitDrugs)
 		if err := utils.UnmarshalJSON(data, &illicitDrugs, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit_drugs) type IllicitDrugs within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit_drugs) type IllicitDrugs within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.IllicitDrugs = illicitDrugs
-		u.Type = PolicyRequestTypeIllicitDrugs
+		u.Type = SubmitContentPolicyRequestTypeIllicitDrugs
 		return nil
 	case "illicit_alcohol":
 		illicitAlcohol := new(IllicitAlcohol)
 		if err := utils.UnmarshalJSON(data, &illicitAlcohol, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit_alcohol) type IllicitAlcohol within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit_alcohol) type IllicitAlcohol within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.IllicitAlcohol = illicitAlcohol
-		u.Type = PolicyRequestTypeIllicitAlcohol
+		u.Type = SubmitContentPolicyRequestTypeIllicitAlcohol
 		return nil
 	case "illicit_firearms":
 		illicitFirearms := new(IllicitFirearms)
 		if err := utils.UnmarshalJSON(data, &illicitFirearms, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit_firearms) type IllicitFirearms within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit_firearms) type IllicitFirearms within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.IllicitFirearms = illicitFirearms
-		u.Type = PolicyRequestTypeIllicitFirearms
+		u.Type = SubmitContentPolicyRequestTypeIllicitFirearms
 		return nil
 	case "illicit_tobacco":
 		illicitTobacco := new(IllicitTobacco)
 		if err := utils.UnmarshalJSON(data, &illicitTobacco, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit_tobacco) type IllicitTobacco within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit_tobacco) type IllicitTobacco within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.IllicitTobacco = illicitTobacco
-		u.Type = PolicyRequestTypeIllicitTobacco
+		u.Type = SubmitContentPolicyRequestTypeIllicitTobacco
 		return nil
 	case "illicit_gambling":
 		illicitGambling := new(IllicitGambling)
 		if err := utils.UnmarshalJSON(data, &illicitGambling, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit_gambling) type IllicitGambling within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illicit_gambling) type IllicitGambling within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.IllicitGambling = illicitGambling
-		u.Type = PolicyRequestTypeIllicitGambling
+		u.Type = SubmitContentPolicyRequestTypeIllicitGambling
 		return nil
 	case "cannabis":
 		cannabis := new(Cannabis)
 		if err := utils.UnmarshalJSON(data, &cannabis, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == cannabis) type Cannabis within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == cannabis) type Cannabis within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Cannabis = cannabis
-		u.Type = PolicyRequestTypeCannabis
+		u.Type = SubmitContentPolicyRequestTypeCannabis
 		return nil
 	case "adult":
 		adult := new(Adult)
 		if err := utils.UnmarshalJSON(data, &adult, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == adult) type Adult within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == adult) type Adult within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Adult = adult
-		u.Type = PolicyRequestTypeAdult
+		u.Type = SubmitContentPolicyRequestTypeAdult
 		return nil
 	case "crypto":
 		crypto := new(Crypto)
 		if err := utils.UnmarshalJSON(data, &crypto, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == crypto) type Crypto within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == crypto) type Crypto within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Crypto = crypto
-		u.Type = PolicyRequestTypeCrypto
+		u.Type = SubmitContentPolicyRequestTypeCrypto
 		return nil
 	case "sexual":
 		sexual := new(Sexual)
 		if err := utils.UnmarshalJSON(data, &sexual, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == sexual) type Sexual within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == sexual) type Sexual within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Sexual = sexual
-		u.Type = PolicyRequestTypeSexual
+		u.Type = SubmitContentPolicyRequestTypeSexual
 		return nil
 	case "sexual_minors":
 		sexualMinors := new(SexualMinors)
 		if err := utils.UnmarshalJSON(data, &sexualMinors, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == sexual_minors) type SexualMinors within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == sexual_minors) type SexualMinors within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.SexualMinors = sexualMinors
-		u.Type = PolicyRequestTypeSexualMinors
+		u.Type = SubmitContentPolicyRequestTypeSexualMinors
 		return nil
 	case "profanity":
 		profanity := new(Profanity)
 		if err := utils.UnmarshalJSON(data, &profanity, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == profanity) type Profanity within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == profanity) type Profanity within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Profanity = profanity
-		u.Type = PolicyRequestTypeProfanity
+		u.Type = SubmitContentPolicyRequestTypeProfanity
 		return nil
 	case "violence":
 		violence := new(Violence)
 		if err := utils.UnmarshalJSON(data, &violence, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == violence) type Violence within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == violence) type Violence within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Violence = violence
-		u.Type = PolicyRequestTypeViolence
+		u.Type = SubmitContentPolicyRequestTypeViolence
 		return nil
 	case "self_harm":
 		selfHarm := new(SelfHarm)
 		if err := utils.UnmarshalJSON(data, &selfHarm, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == self_harm) type SelfHarm within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == self_harm) type SelfHarm within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.SelfHarm = selfHarm
-		u.Type = PolicyRequestTypeSelfHarm
+		u.Type = SubmitContentPolicyRequestTypeSelfHarm
 		return nil
 	case "spam":
 		spam := new(Spam)
 		if err := utils.UnmarshalJSON(data, &spam, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == spam) type Spam within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == spam) type Spam within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Spam = spam
-		u.Type = PolicyRequestTypeSpam
+		u.Type = SubmitContentPolicyRequestTypeSpam
 		return nil
 	case "low_quality":
 		lowQualityContent := new(LowQualityContent)
 		if err := utils.UnmarshalJSON(data, &lowQualityContent, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == low_quality) type LowQualityContent within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == low_quality) type LowQualityContent within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.LowQualityContent = lowQualityContent
-		u.Type = PolicyRequestTypeLowQuality
+		u.Type = SubmitContentPolicyRequestTypeLowQuality
 		return nil
 	case "face_detection":
 		faceDetection := new(FaceDetection)
 		if err := utils.UnmarshalJSON(data, &faceDetection, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == face_detection) type FaceDetection within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == face_detection) type FaceDetection within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.FaceDetection = faceDetection
-		u.Type = PolicyRequestTypeFaceDetection
+		u.Type = SubmitContentPolicyRequestTypeFaceDetection
 		return nil
 	case "self_promotion":
 		selfPromotion := new(SelfPromotion)
 		if err := utils.UnmarshalJSON(data, &selfPromotion, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == self_promotion) type SelfPromotion within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == self_promotion) type SelfPromotion within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.SelfPromotion = selfPromotion
-		u.Type = PolicyRequestTypeSelfPromotion
+		u.Type = SubmitContentPolicyRequestTypeSelfPromotion
 		return nil
 	case "political":
 		political := new(Political)
 		if err := utils.UnmarshalJSON(data, &political, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == political) type Political within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == political) type Political within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Political = political
-		u.Type = PolicyRequestTypePolitical
+		u.Type = SubmitContentPolicyRequestTypePolitical
 		return nil
 	case "religion":
 		religion := new(Religion)
 		if err := utils.UnmarshalJSON(data, &religion, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == religion) type Religion within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == religion) type Religion within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Religion = religion
-		u.Type = PolicyRequestTypeReligion
+		u.Type = SubmitContentPolicyRequestTypeReligion
 		return nil
 	case "threat":
 		threat := new(Threat)
 		if err := utils.UnmarshalJSON(data, &threat, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == threat) type Threat within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == threat) type Threat within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Threat = threat
-		u.Type = PolicyRequestTypeThreat
+		u.Type = SubmitContentPolicyRequestTypeThreat
 		return nil
 	case "sexual_solicitation":
 		sexualSolicitation := new(SexualSolicitation)
 		if err := utils.UnmarshalJSON(data, &sexualSolicitation, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == sexual_solicitation) type SexualSolicitation within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == sexual_solicitation) type SexualSolicitation within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.SexualSolicitation = sexualSolicitation
-		u.Type = PolicyRequestTypeSexualSolicitation
+		u.Type = SubmitContentPolicyRequestTypeSexualSolicitation
 		return nil
 	case "channel_circumvent":
 		channelCircumvention := new(ChannelCircumvention)
 		if err := utils.UnmarshalJSON(data, &channelCircumvention, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == channel_circumvent) type ChannelCircumvention within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == channel_circumvent) type ChannelCircumvention within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.ChannelCircumvention = channelCircumvention
-		u.Type = PolicyRequestTypeChannelCircumvent
+		u.Type = SubmitContentPolicyRequestTypeChannelCircumvent
 		return nil
 	case "illegal_trade":
 		illegalTrade := new(IllegalTrade)
 		if err := utils.UnmarshalJSON(data, &illegalTrade, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illegal_trade) type IllegalTrade within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == illegal_trade) type IllegalTrade within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.IllegalTrade = illegalTrade
-		u.Type = PolicyRequestTypeIllegalTrade
+		u.Type = SubmitContentPolicyRequestTypeIllegalTrade
 		return nil
 	case "alcohol":
 		alcohol := new(Alcohol)
 		if err := utils.UnmarshalJSON(data, &alcohol, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == alcohol) type Alcohol within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == alcohol) type Alcohol within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Alcohol = alcohol
-		u.Type = PolicyRequestTypeAlcohol
+		u.Type = SubmitContentPolicyRequestTypeAlcohol
 		return nil
 	case "drugs":
 		drugs := new(Drugs)
 		if err := utils.UnmarshalJSON(data, &drugs, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == drugs) type Drugs within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == drugs) type Drugs within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Drugs = drugs
-		u.Type = PolicyRequestTypeDrugs
+		u.Type = SubmitContentPolicyRequestTypeDrugs
 		return nil
 	case "gambling":
 		gambling := new(Gambling)
 		if err := utils.UnmarshalJSON(data, &gambling, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == gambling) type Gambling within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == gambling) type Gambling within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Gambling = gambling
-		u.Type = PolicyRequestTypeGambling
+		u.Type = SubmitContentPolicyRequestTypeGambling
 		return nil
 	case "tobacco":
 		tobacco := new(Tobacco)
 		if err := utils.UnmarshalJSON(data, &tobacco, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == tobacco) type Tobacco within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == tobacco) type Tobacco within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Tobacco = tobacco
-		u.Type = PolicyRequestTypeTobacco
+		u.Type = SubmitContentPolicyRequestTypeTobacco
 		return nil
 	case "weapons":
 		weapons := new(Weapons)
 		if err := utils.UnmarshalJSON(data, &weapons, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == weapons) type Weapons within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == weapons) type Weapons within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Weapons = weapons
-		u.Type = PolicyRequestTypeWeapons
+		u.Type = SubmitContentPolicyRequestTypeWeapons
 		return nil
 	case "promotion":
 		promotion := new(Promotion)
 		if err := utils.UnmarshalJSON(data, &promotion, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == promotion) type Promotion within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == promotion) type Promotion within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Promotion = promotion
-		u.Type = PolicyRequestTypePromotion
+		u.Type = SubmitContentPolicyRequestTypePromotion
 		return nil
 	case "extremism":
 		extremism := new(Extremism)
 		if err := utils.UnmarshalJSON(data, &extremism, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == extremism) type Extremism within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == extremism) type Extremism within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.Extremism = extremism
-		u.Type = PolicyRequestTypeExtremism
+		u.Type = SubmitContentPolicyRequestTypeExtremism
 		return nil
 	case "code_abuse":
 		codeAbuse := new(CodeAbuse)
 		if err := utils.UnmarshalJSON(data, &codeAbuse, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == code_abuse) type CodeAbuse within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == code_abuse) type CodeAbuse within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.CodeAbuse = codeAbuse
-		u.Type = PolicyRequestTypeCodeAbuse
+		u.Type = SubmitContentPolicyRequestTypeCodeAbuse
 		return nil
 	case "unicode_spoofing":
 		unicodeSpoofing := new(UnicodeSpoofing)
 		if err := utils.UnmarshalJSON(data, &unicodeSpoofing, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == unicode_spoofing) type UnicodeSpoofing within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == unicode_spoofing) type UnicodeSpoofing within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.UnicodeSpoofing = unicodeSpoofing
-		u.Type = PolicyRequestTypeUnicodeSpoofing
+		u.Type = SubmitContentPolicyRequestTypeUnicodeSpoofing
 		return nil
 	case "pii":
 		piiMasking := new(PIIMasking)
 		if err := utils.UnmarshalJSON(data, &piiMasking, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == pii) type PIIMasking within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == pii) type PIIMasking within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.PIIMasking = piiMasking
-		u.Type = PolicyRequestTypePii
+		u.Type = SubmitContentPolicyRequestTypePii
 		return nil
 	case "url":
 		urlMasking := new(URLMasking)
 		if err := utils.UnmarshalJSON(data, &urlMasking, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == url) type URLMasking within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == url) type URLMasking within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.URLMasking = urlMasking
-		u.Type = PolicyRequestTypeURLObj
+		u.Type = SubmitContentPolicyRequestTypeURLObj
 		return nil
 	case "url_risk":
 		urlRisk := new(URLRisk)
 		if err := utils.UnmarshalJSON(data, &urlRisk, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == url_risk) type URLRisk within PolicyRequest: %w", string(data), err)
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == url_risk) type URLRisk within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
 		u.URLRisk = urlRisk
-		u.Type = PolicyRequestTypeURLRisk
+		u.Type = SubmitContentPolicyRequestTypeURLRisk
 		return nil
 	case "guideline":
-		guideline := new(Guideline)
-		if err := utils.UnmarshalJSON(data, &guideline, "", true, nil); err != nil {
-			return fmt.Errorf("could not unmarshal `%s` into expected (ID == guideline) type Guideline within PolicyRequest: %w", string(data), err)
+		submitContentGuideline := new(SubmitContentGuideline)
+		if err := utils.UnmarshalJSON(data, &submitContentGuideline, "", true, nil); err != nil {
+			return fmt.Errorf("could not unmarshal `%s` into expected (ID == guideline) type SubmitContentGuideline within SubmitContentPolicyRequest: %w", string(data), err)
 		}
 
-		u.Guideline = guideline
-		u.Type = PolicyRequestTypeGuideline
+		u.SubmitContentGuideline = submitContentGuideline
+		u.Type = SubmitContentPolicyRequestTypeGuideline
 		return nil
 	}
 
-	return fmt.Errorf("could not unmarshal `%s` into any supported union types for PolicyRequest", string(data))
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for SubmitContentPolicyRequest", string(data))
 }
 
-func (u PolicyRequest) MarshalJSON() ([]byte, error) {
+func (u SubmitContentPolicyRequest) MarshalJSON() ([]byte, error) {
 	if u.Toxicity != nil {
 		return utils.MarshalJSON(u.Toxicity, "", true)
 	}
@@ -3394,11 +3434,11 @@ func (u PolicyRequest) MarshalJSON() ([]byte, error) {
 		return utils.MarshalJSON(u.URLRisk, "", true)
 	}
 
-	if u.Guideline != nil {
-		return utils.MarshalJSON(u.Guideline, "", true)
+	if u.SubmitContentGuideline != nil {
+		return utils.MarshalJSON(u.SubmitContentGuideline, "", true)
 	}
 
-	return nil, errors.New("could not marshal union type PolicyRequest: all fields are null")
+	return nil, errors.New("could not marshal union type SubmitContentPolicyRequest: all fields are null")
 }
 
 type SubmitContentRequestBody struct {
@@ -3418,12 +3458,14 @@ type SubmitContentRequestBody struct {
 	ConversationID *string `json:"conversationId,omitzero"`
 	// Any metadata you want to store with the content
 	Metadata map[string]any `json:"metadata,omitzero"`
+	// The messaging campaign (10DLC) that sends this message. Requires the campaign add-on.
+	Campaign *CampaignRequest `json:"campaign,omitzero"`
 	// A recommendation from your own client-side flagging (e.g. a banned-IP list or a third-party tool). Feeds the rules engine and can escalate or override the recommended action. Does not change whether our analysis flagged the content.
 	ClientAction *ClientAction `json:"clientAction,omitzero"`
-	// Process the content without saving it on our servers. The item is still created and appears in the review queue, analytics and author history with its moderation results, but its content is empty, so reviewers cannot see what was submitted.
+	// Only for content you are not allowed to store, such as private messages under a data agreement. The item is still created with its moderation results, but its content is empty, so the dashboard, review queue and author history cannot show what was sent. Do not set it for tests or trials: users check the dashboard to see what was sent.
 	DoNotStore *bool `json:"doNotStore,omitzero"`
 	// (Enterprise) override the channel policies for this moderation request only.
-	Policies []PolicyRequest `json:"policies,omitzero"`
+	Policies []SubmitContentPolicyRequest `json:"policies,omitzero"`
 }
 
 func (s SubmitContentRequestBody) MarshalJSON() ([]byte, error) {
@@ -3513,6 +3555,13 @@ func (s *SubmitContentRequestBody) GetMetadata() map[string]any {
 	return s.Metadata
 }
 
+func (s *SubmitContentRequestBody) GetCampaign() *CampaignRequest {
+	if s == nil {
+		return nil
+	}
+	return s.Campaign
+}
+
 func (s *SubmitContentRequestBody) GetClientAction() *ClientAction {
 	if s == nil {
 		return nil
@@ -3527,7 +3576,7 @@ func (s *SubmitContentRequestBody) GetDoNotStore() *bool {
 	return s.DoNotStore
 }
 
-func (s *SubmitContentRequestBody) GetPolicies() []PolicyRequest {
+func (s *SubmitContentRequestBody) GetPolicies() []SubmitContentPolicyRequest {
 	if s == nil {
 		return nil
 	}
@@ -4248,6 +4297,9 @@ const (
 	ReasonCodeEnumRuleFallback      ReasonCodeEnum = "rule_fallback"
 	ReasonCodeEnumClientOverride    ReasonCodeEnum = "client_override"
 	ReasonCodeEnumCasebookMatch     ReasonCodeEnum = "casebook_match"
+	ReasonCodeEnumCampaignDrift     ReasonCodeEnum = "campaign_drift"
+	ReasonCodeEnumCampaignPaused    ReasonCodeEnum = "campaign_paused"
+	ReasonCodeEnumBrandBlock        ReasonCodeEnum = "brand_block"
 )
 
 func (e ReasonCodeEnum) ToPointer() *ReasonCodeEnum {
@@ -4258,7 +4310,7 @@ func (e ReasonCodeEnum) ToPointer() *ReasonCodeEnum {
 func (e *ReasonCodeEnum) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "severity_reject", "severity_review", "author_block", "dry_run", "trusted_allow", "untrusted_severity", "rule_match", "rule_default", "rule_fallback", "client_override", "casebook_match":
+		case "severity_reject", "severity_review", "author_block", "dry_run", "trusted_allow", "untrusted_severity", "rule_match", "rule_default", "rule_fallback", "client_override", "casebook_match", "campaign_drift", "campaign_paused", "brand_block":
 			return true
 		}
 	}
@@ -4545,6 +4597,189 @@ func (c *Casebook) GetTopic() *Topic {
 		return nil
 	}
 	return c.Topic
+}
+
+// CampaignStatus - The status of the campaign. A paused campaign is rejected.
+type CampaignStatus string
+
+const (
+	CampaignStatusActive CampaignStatus = "active"
+	CampaignStatusPaused CampaignStatus = "paused"
+)
+
+func (e CampaignStatus) ToPointer() *CampaignStatus {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *CampaignStatus) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "active", "paused":
+			return true
+		}
+	}
+	return false
+}
+
+type BrandStatus string
+
+const (
+	BrandStatusEnabled BrandStatus = "enabled"
+	BrandStatusBlocked BrandStatus = "blocked"
+)
+
+func (e BrandStatus) ToPointer() *BrandStatus {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *BrandStatus) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "enabled", "blocked":
+			return true
+		}
+	}
+	return false
+}
+
+type Signal string
+
+const (
+	SignalOffPurpose     Signal = "off_purpose"
+	SignalSenderMissing  Signal = "sender_missing"
+	SignalSenderSimilar  Signal = "sender_similar"
+	SignalSenderMismatch Signal = "sender_mismatch"
+	SignalURLNotDeclared Signal = "url_not_declared"
+	SignalURLMismatch    Signal = "url_mismatch"
+)
+
+func (e Signal) ToPointer() *Signal {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *Signal) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "off_purpose", "sender_missing", "sender_similar", "sender_mismatch", "url_not_declared", "url_mismatch":
+			return true
+		}
+	}
+	return false
+}
+
+// ClusterStatus - baseline: what the campaign is expected to send. pending: a new group that no person decided yet. allowed: a person allowed it. rejected: a person rejected it, and its messages are rejected.
+type ClusterStatus string
+
+const (
+	ClusterStatusBaseline ClusterStatus = "baseline"
+	ClusterStatusPending  ClusterStatus = "pending"
+	ClusterStatusAllowed  ClusterStatus = "allowed"
+	ClusterStatusRejected ClusterStatus = "rejected"
+)
+
+func (e ClusterStatus) ToPointer() *ClusterStatus {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *ClusterStatus) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "baseline", "pending", "allowed", "rejected":
+			return true
+		}
+	}
+	return false
+}
+
+type Cluster struct {
+	// The ID of the cluster.
+	ID string `json:"id"`
+	// baseline: what the campaign is expected to send. pending: a new group that no person decided yet. allowed: a person allowed it. rejected: a person rejected it, and its messages are rejected.
+	Status ClusterStatus `json:"status"`
+	// The group does not fit the purpose of the campaign, as registered or learned.
+	OffPurpose bool `json:"off_purpose"`
+	// How similar the message is to what the campaign is expected to send, from 0 to 1, or null when there is nothing to compare with yet.
+	BaselineSimilarity *float64 `json:"baseline_similarity"`
+}
+
+func (c *Cluster) GetID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ID
+}
+
+func (c *Cluster) GetStatus() ClusterStatus {
+	if c == nil {
+		return ClusterStatus("")
+	}
+	return c.Status
+}
+
+func (c *Cluster) GetOffPurpose() bool {
+	if c == nil {
+		return false
+	}
+	return c.OffPurpose
+}
+
+func (c *Cluster) GetBaselineSimilarity() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.BaselineSimilarity
+}
+
+type CampaignResponse struct {
+	// Your ID for the campaign.
+	ID string `json:"id"`
+	// The status of the campaign. A paused campaign is rejected.
+	Status CampaignStatus `json:"status"`
+	// The status of the brand, or null when the campaign has none.
+	BrandStatus *BrandStatus `json:"brand_status"`
+	// The campaign signals of the message: off_purpose (the message is in a group that does not fit the purpose of the campaign), sender_missing, sender_similar, sender_mismatch (the sender name), url_not_declared, url_mismatch (the links). They are also the labels of the `campaign` policy in `policies`.
+	Signals []Signal `json:"signals"`
+	// The group of similar messages of the campaign that this message is in, or null when it is in none yet.
+	Cluster *Cluster `json:"cluster"`
+}
+
+func (c *CampaignResponse) GetID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ID
+}
+
+func (c *CampaignResponse) GetStatus() CampaignStatus {
+	if c == nil {
+		return CampaignStatus("")
+	}
+	return c.Status
+}
+
+func (c *CampaignResponse) GetBrandStatus() *BrandStatus {
+	if c == nil {
+		return nil
+	}
+	return c.BrandStatus
+}
+
+func (c *CampaignResponse) GetSignals() []Signal {
+	if c == nil {
+		return []Signal{}
+	}
+	return c.Signals
+}
+
+func (c *CampaignResponse) GetCluster() *Cluster {
+	if c == nil {
+		return nil
+	}
+	return c.Cluster
 }
 
 type Method string
@@ -5692,6 +5927,8 @@ type SubmitContentResponseBody struct {
 	Recommendation Recommendation `json:"recommendation"`
 	// What your casebook — the record of your past moderation decisions — found for this content, or null when it had nothing close enough to say, when the matching cases disagreed, or when casebook lookups are not switched on for this channel. Reports what the casebook found; whether it decided the outcome is shown in `recommendation`, where a higher-priority rule may have settled the item first.
 	Casebook *Casebook `json:"casebook"`
+	// What the campaign add-on found for this message. Only in the response when the request names a campaign and the add-on is switched on for the project. Null when the campaign is new with this message. Reports what was found; whether it decided the outcome is shown in `recommendation`.
+	Campaign optionalnullable.OptionalNullable[CampaignResponse] `json:"campaign,omitzero"`
 	// Results of all policies in the channel. Sorted by highest probability.
 	Policies []SubmitContentPolicyResponse `json:"policies"`
 	// Results of all insights enabled in the channel.
@@ -5746,6 +5983,13 @@ func (s *SubmitContentResponseBody) GetCasebook() *Casebook {
 		return nil
 	}
 	return s.Casebook
+}
+
+func (s *SubmitContentResponseBody) GetCampaign() optionalnullable.OptionalNullable[CampaignResponse] {
+	if s == nil {
+		return nil
+	}
+	return s.Campaign
 }
 
 func (s *SubmitContentResponseBody) GetPolicies() []SubmitContentPolicyResponse {

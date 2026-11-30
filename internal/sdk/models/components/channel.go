@@ -79,6 +79,53 @@ func (e *TranscriptionQuality) IsExact() bool {
 	return false
 }
 
+// RuleEvaluationMode - `FIRST_MATCH`: the first matching rule, by priority, decides the action. `MOST_RESTRICTIVE`: every matching rule counts, and the strictest action wins.
+type RuleEvaluationMode string
+
+const (
+	RuleEvaluationModeMostRestrictive RuleEvaluationMode = "MOST_RESTRICTIVE"
+	RuleEvaluationModeFirstMatch      RuleEvaluationMode = "FIRST_MATCH"
+)
+
+func (e RuleEvaluationMode) ToPointer() *RuleEvaluationMode {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *RuleEvaluationMode) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "MOST_RESTRICTIVE", "FIRST_MATCH":
+			return true
+		}
+	}
+	return false
+}
+
+// RuleDefaultAction - The action when no rule matches.
+type RuleDefaultAction string
+
+const (
+	RuleDefaultActionReview RuleDefaultAction = "review"
+	RuleDefaultActionAllow  RuleDefaultAction = "allow"
+	RuleDefaultActionReject RuleDefaultAction = "reject"
+)
+
+func (e RuleDefaultAction) ToPointer() *RuleDefaultAction {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *RuleDefaultAction) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "review", "allow", "reject":
+			return true
+		}
+	}
+	return false
+}
+
 type Channel struct {
 	// The ID of the channel.
 	ID string `json:"id"`
@@ -117,6 +164,20 @@ type Channel struct {
 	MaxFramesPerVideo int64 `json:"maxFramesPerVideo"`
 	// Whether frames are spread evenly across the whole video.
 	SpreadFrames bool `json:"spreadFrames"`
+	// `FIRST_MATCH`: the first matching rule, by priority, decides the action. `MOST_RESTRICTIVE`: every matching rule counts, and the strictest action wins.
+	RuleEvaluationMode RuleEvaluationMode `json:"ruleEvaluationMode"`
+	// The action when no rule matches.
+	RuleDefaultAction RuleDefaultAction `json:"ruleDefaultAction"`
+	// Whether the severity score decides the action after the custom rules: reject at `severityThresholdBlock`, review at `severityThresholdReview`.
+	SeverityTriageEnabled bool `json:"severityTriageEnabled"`
+	// The severity score (0 to 100) at which content goes to review.
+	SeverityThresholdReview int64 `json:"severityThresholdReview"`
+	// The severity score (0 to 100) at which content is rejected.
+	SeverityThresholdBlock int64 `json:"severityThresholdBlock"`
+	// Whether the project's casebook (past moderator decisions on similar content) decides the action on this channel. Needs a plan with the casebook.
+	CasebookRuleEnabled bool `json:"casebookRuleEnabled"`
+	// Where the casebook rule runs: the number of custom rules that run before it. Null runs it after all custom rules, just before severity triage.
+	CasebookRulePosition *int64 `json:"casebookRulePosition"`
 	// When the channel was created.
 	CreatedAt string `json:"createdAt"`
 	// When the channel was last changed.
@@ -254,6 +315,55 @@ func (c *Channel) GetSpreadFrames() bool {
 		return false
 	}
 	return c.SpreadFrames
+}
+
+func (c *Channel) GetRuleEvaluationMode() RuleEvaluationMode {
+	if c == nil {
+		return RuleEvaluationMode("")
+	}
+	return c.RuleEvaluationMode
+}
+
+func (c *Channel) GetRuleDefaultAction() RuleDefaultAction {
+	if c == nil {
+		return RuleDefaultAction("")
+	}
+	return c.RuleDefaultAction
+}
+
+func (c *Channel) GetSeverityTriageEnabled() bool {
+	if c == nil {
+		return false
+	}
+	return c.SeverityTriageEnabled
+}
+
+func (c *Channel) GetSeverityThresholdReview() int64 {
+	if c == nil {
+		return 0
+	}
+	return c.SeverityThresholdReview
+}
+
+func (c *Channel) GetSeverityThresholdBlock() int64 {
+	if c == nil {
+		return 0
+	}
+	return c.SeverityThresholdBlock
+}
+
+func (c *Channel) GetCasebookRuleEnabled() bool {
+	if c == nil {
+		return false
+	}
+	return c.CasebookRuleEnabled
+}
+
+func (c *Channel) GetCasebookRulePosition() *int64 {
+	if c == nil {
+		return nil
+	}
+	return c.CasebookRulePosition
 }
 
 func (c *Channel) GetCreatedAt() string {

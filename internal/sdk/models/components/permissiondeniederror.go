@@ -8,6 +8,7 @@ package components
 // - `account_disabled`: The organization account is disabled.
 // - `quota_exceeded`: The organization has used all API requests on its plan.
 // - `plan_feature_unavailable`: The current plan does not include this feature.
+// - `campaigns_not_enabled`: The campaign add-on is switched off for the project.
 // - `plan_limit_exceeded`: The request goes over a limit of the current plan.
 // - `organization_key_required`: This endpoint needs an organization API key, but a project key was used.
 // - `missing_key_permission`: The organization key does not have the permission this endpoint needs.
@@ -19,6 +20,7 @@ const (
 	PermissionDeniedErrorCodeAccountDisabled         PermissionDeniedErrorCode = "account_disabled"
 	PermissionDeniedErrorCodeQuotaExceeded           PermissionDeniedErrorCode = "quota_exceeded"
 	PermissionDeniedErrorCodePlanFeatureUnavailable  PermissionDeniedErrorCode = "plan_feature_unavailable"
+	PermissionDeniedErrorCodeCampaignsNotEnabled     PermissionDeniedErrorCode = "campaigns_not_enabled"
 	PermissionDeniedErrorCodePlanLimitExceeded       PermissionDeniedErrorCode = "plan_limit_exceeded"
 	PermissionDeniedErrorCodeOrganizationKeyRequired PermissionDeniedErrorCode = "organization_key_required"
 	PermissionDeniedErrorCodeMissingKeyPermission    PermissionDeniedErrorCode = "missing_key_permission"
@@ -33,7 +35,7 @@ func (e PermissionDeniedErrorCode) ToPointer() *PermissionDeniedErrorCode {
 func (e *PermissionDeniedErrorCode) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "permission_denied", "account_disabled", "quota_exceeded", "plan_feature_unavailable", "plan_limit_exceeded", "organization_key_required", "missing_key_permission", "project_not_reachable":
+		case "permission_denied", "account_disabled", "quota_exceeded", "plan_feature_unavailable", "campaigns_not_enabled", "plan_limit_exceeded", "organization_key_required", "missing_key_permission", "project_not_reachable":
 			return true
 		}
 	}

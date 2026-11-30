@@ -1,5 +1,309 @@
 # Changelog
 
+## 0.7.0 (2026-11-30)
+
+Full Changelog: [v0.6.1...v0.7.0](https://github.com/moderation-api/cli/compare/v0.6.1...v0.7.0)
+
+### API changes
+
+- `GET /actions`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /actions`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /actions`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /actions`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /actions`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /actions`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /actions/execute`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /actions/execute`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /actions/execute`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /actions/execute`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /actions/{actionId}/execute`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /actions/{actionId}/execute`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /actions/{actionId}/execute`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /actions/{actionId}/execute`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /actions/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /actions/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /actions/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `DELETE /actions/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /actions/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /actions/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /actions/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /actions/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /actions/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /actions/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /actions/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `PUT /actions/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/authors`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/authors`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/authors`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /analytics/authors`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /analytics/authors`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/automation`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/automation`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/automation`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /analytics/automation`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /analytics/automation`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/channels`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/channels`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/channels`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /analytics/channels`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /analytics/channels`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/policies`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/policies`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/policies`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /analytics/policies`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /analytics/policies`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/summary`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/summary`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/summary`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /analytics/summary`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /analytics/summary`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/volumes`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/volumes`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /analytics/volumes`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /analytics/volumes`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /analytics/volumes`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /auth`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /auth`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /auth`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /auth`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /auth`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /auth`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /auth`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /authors`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /authors`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /authors`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /authors`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /authors`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /authors`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /authors`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `DELETE /authors/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /authors/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /authors/{id}`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `DELETE /authors/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `DELETE /authors/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /authors/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /authors/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /authors/{id}`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /authors/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /authors/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /authors/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /authors/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /authors/{id}`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `PUT /authors/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `PUT /authors/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /authors/{id}/block`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /authors/{id}/block`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /authors/{id}/block`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /authors/{id}/block`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /authors/{id}/suspend`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /authors/{id}/suspend`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /authors/{id}/suspend`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /authors/{id}/suspend`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /authors/{id}/unblock`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /authors/{id}/unblock`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /authors/{id}/unblock`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /authors/{id}/unblock`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /channels/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /channels/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /channels/{id}`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `DELETE /channels/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `DELETE /channels/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /channels/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /channels/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /channels/{id}`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /channels/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /channels/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /channels/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /channels/{id}`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `PUT /channels/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `PUT /channels/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /channels/{id}/duplicate`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /channels/{id}/duplicate`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /channels/{id}/duplicate`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /channels/{id}/duplicate`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /channels/{id}/duplicate`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /content/{id}/allow`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /content/{id}/allow`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /content/{id}/allow`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /content/{id}/allow`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /content/{id}/reject`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /content/{id}/reject`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /content/{id}/reject`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /content/{id}/reject`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /feedback`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /moderate`: added the new `brand_block` enum value to the `recommendation/reason_codes/items/anyOf[subschema #1]/` response property for the response status `200`
+- `POST /moderate`: added the new `campaign_drift` enum value to the `recommendation/reason_codes/items/anyOf[subschema #1]/` response property for the response status `200`
+- `POST /moderate`: added the new `campaign_paused` enum value to the `recommendation/reason_codes/items/anyOf[subschema #1]/` response property for the response status `200`
+- `POST /moderate`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /moderate`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /moderate/image`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /moderate/image`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /moderate/text`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /moderate/text`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /projects`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /projects`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /projects`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `DELETE /projects/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /projects/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /projects/{id}`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `DELETE /projects/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /projects/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /projects/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /projects/{id}`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /projects/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /projects/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /projects/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /projects/{id}`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `PUT /projects/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `PUT /projects/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /projects/{id}/api-keys`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /projects/{id}/api-keys`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /projects/{id}/api-keys`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /projects/{id}/api-keys`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /projects/{id}/api-keys`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /projects/{id}/duplicate`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /projects/{id}/duplicate`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /projects/{id}/duplicate`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /projects/{id}/duplicate`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /projects/{id}/duplicate`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /projects/{projectId}/channels`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /projects/{projectId}/channels`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /projects/{projectId}/channels`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /projects/{projectId}/channels`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /projects/{projectId}/channels`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /projects/{projectId}/channels`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /projects/{projectId}/channels`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /projects/{projectId}/channels`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /projects/{projectId}/channels`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /queue`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /queue`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /queue`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /queue`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /queue`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /queue/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /queue/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /queue/{id}`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /queue/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /queue/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /queue/{id}/items`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /queue/{id}/items`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /queue/{id}/items`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /queue/{id}/items`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /queue/{id}/items`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /queue/{id}/items/resolve`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /queue/{id}/items/resolve`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /queue/{id}/items/{itemId}/resolve`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /queue/{id}/items/{itemId}/resolve`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /queue/{id}/items/{itemId}/unresolve`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `POST /queue/{id}/items/{itemId}/unresolve`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /queue/{id}/stats`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /queue/{id}/stats`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /queue/{id}/stats`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /queue/{id}/stats`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /queue/{id}/stats`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /webhooks`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `DELETE /webhooks/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /webhooks/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /webhooks/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /webhooks/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /webhooks/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /webhooks/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /webhooks/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /webhooks/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /webhooks/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `PUT /webhooks/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /wordlist`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /wordlist`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /wordlist`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /wordlist`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /wordlist`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /wordlist`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `DELETE /wordlist/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /wordlist/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /wordlist/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /wordlist/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /wordlist/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /wordlist/{id}`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /wordlist/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /wordlist/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /wordlist/{id}`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /wordlist/{id}`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `PUT /wordlist/{id}`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `PUT /wordlist/{id}`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `GET /wordlist/{id}/embedding-status`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `GET /wordlist/{id}/embedding-status`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `GET /wordlist/{id}/embedding-status`: added the new `campaigns_not_enabled` enum value to the `code` response property for the response status `403`
+- `GET /wordlist/{id}/embedding-status`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `GET /wordlist/{id}/embedding-status`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /wordlist/{id}/words`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /wordlist/{id}/words`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `DELETE /wordlist/{id}/words`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `DELETE /wordlist/{id}/words`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- `POST /wordlist/{id}/words`: added the new `brand_not_found` enum value to the `code` response property for the response status `404`
+- `POST /wordlist/{id}/words`: added the new `campaign_not_found` enum value to the `code` response property for the response status `404`
+- `POST /wordlist/{id}/words`: added the new `rule_key_taken` enum value to the `code` response property for the response status `400`
+- `POST /wordlist/{id}/words`: added the new `rule_not_found` enum value to the `code` response property for the response status `404`
+- a breaking change was detected but the version is still `1.1.0`
+- `GET /channels/{id}`: added the required property `casebookRuleEnabled` to the response with the `200` status
+- `GET /channels/{id}`: added the required property `casebookRulePosition` to the response with the `200` status
+- `GET /channels/{id}`: added the required property `ruleDefaultAction` to the response with the `200` status
+- `GET /channels/{id}`: added the required property `ruleEvaluationMode` to the response with the `200` status
+- `GET /channels/{id}`: added the required property `severityThresholdBlock` to the response with the `200` status
+- `GET /channels/{id}`: added the required property `severityThresholdReview` to the response with the `200` status
+- `GET /channels/{id}`: added the required property `severityTriageEnabled` to the response with the `200` status
+- `PUT /channels/{id}`: added the new optional request property `casebookRuleEnabled`
+- `PUT /channels/{id}`: added the new optional request property `casebookRulePosition`
+- `PUT /channels/{id}`: added the new optional request property `ruleDefaultAction`
+- `PUT /channels/{id}`: added the new optional request property `ruleEvaluationMode`
+- `PUT /channels/{id}`: added the new optional request property `severityThresholdBlock`
+- `PUT /channels/{id}`: added the new optional request property `severityThresholdReview`
+- `PUT /channels/{id}`: added the new optional request property `severityTriageEnabled`
+- `PUT /channels/{id}`: added the required property `casebookRuleEnabled` to the response with the `200` status
+- `PUT /channels/{id}`: added the required property `casebookRulePosition` to the response with the `200` status
+- `PUT /channels/{id}`: added the required property `ruleDefaultAction` to the response with the `200` status
+- `PUT /channels/{id}`: added the required property `ruleEvaluationMode` to the response with the `200` status
+- `PUT /channels/{id}`: added the required property `severityThresholdBlock` to the response with the `200` status
+- `PUT /channels/{id}`: added the required property `severityThresholdReview` to the response with the `200` status
+- `PUT /channels/{id}`: added the required property `severityTriageEnabled` to the response with the `200` status
+- `POST /channels/{id}/duplicate`: added the required property `casebookRuleEnabled` to the response with the `200` status
+- `POST /channels/{id}/duplicate`: added the required property `casebookRulePosition` to the response with the `200` status
+- `POST /channels/{id}/duplicate`: added the required property `ruleDefaultAction` to the response with the `200` status
+- `POST /channels/{id}/duplicate`: added the required property `ruleEvaluationMode` to the response with the `200` status
+- `POST /channels/{id}/duplicate`: added the required property `severityThresholdBlock` to the response with the `200` status
+- `POST /channels/{id}/duplicate`: added the required property `severityThresholdReview` to the response with the `200` status
+- `POST /channels/{id}/duplicate`: added the required property `severityTriageEnabled` to the response with the `200` status
+- `GET /channels/{id}/guidelines`: endpoint added
+- `PATCH /channels/{id}/guidelines`: endpoint added
+- `GET /channels/{id}/policies`: endpoint added
+- `PATCH /channels/{id}/policies`: endpoint added
+- `POST /channels/{id}/policies/{policyId}/upgrade`: endpoint added
+- `GET /channels/{id}/rules`: endpoint added
+- `POST /channels/{id}/rules`: endpoint added
+- `GET /channels/{id}/rules/fields`: endpoint added
+- `POST /channels/{id}/rules/simulate`: endpoint added
+- `GET /channels/{id}/wordlists`: endpoint added
+- `PATCH /channels/{id}/wordlists`: endpoint added
+- `POST /moderate`: added the new optional request property `campaign`
+- `POST /moderate`: added the optional property `campaign` to the response with the `200` status
+- `GET /projects/{projectId}/channels`: added the required property `data/items/casebookRuleEnabled` to the response with the `200` status
+- `GET /projects/{projectId}/channels`: added the required property `data/items/casebookRulePosition` to the response with the `200` status
+- `GET /projects/{projectId}/channels`: added the required property `data/items/ruleDefaultAction` to the response with the `200` status
+- `GET /projects/{projectId}/channels`: added the required property `data/items/ruleEvaluationMode` to the response with the `200` status
+- `GET /projects/{projectId}/channels`: added the required property `data/items/severityThresholdBlock` to the response with the `200` status
+- `GET /projects/{projectId}/channels`: added the required property `data/items/severityThresholdReview` to the response with the `200` status
+- `GET /projects/{projectId}/channels`: added the required property `data/items/severityTriageEnabled` to the response with the `200` status
+- `POST /projects/{projectId}/channels`: added the required property `casebookRuleEnabled` to the response with the `200` status
+- `POST /projects/{projectId}/channels`: added the required property `casebookRulePosition` to the response with the `200` status
+- `POST /projects/{projectId}/channels`: added the required property `ruleDefaultAction` to the response with the `200` status
+- `POST /projects/{projectId}/channels`: added the required property `ruleEvaluationMode` to the response with the `200` status
+- `POST /projects/{projectId}/channels`: added the required property `severityThresholdBlock` to the response with the `200` status
+- `POST /projects/{projectId}/channels`: added the required property `severityThresholdReview` to the response with the `200` status
+- `POST /projects/{projectId}/channels`: added the required property `severityTriageEnabled` to the response with the `200` status
+- `GET /queue/{id}/items`: added the new enum value `ROBOCALL_DESC` to the `query` request parameter `sort`
+- `DELETE /rules/{id}`: endpoint added
+- `GET /rules/{id}`: endpoint added
+- `PUT /rules/{id}`: endpoint added
+
 ## 0.6.1 (2026-11-09)
 
 Full Changelog: [v0.6.0...v0.6.1](https://github.com/moderation-api/cli/compare/v0.6.0...v0.6.1)

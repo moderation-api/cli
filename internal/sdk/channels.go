@@ -17,6 +17,10 @@ import (
 )
 
 type Channels struct {
+	Policies   *Policies
+	Guidelines *Guidelines
+	Wordlists  *Wordlists
+
 	rootSDK          *ModerationAPI
 	sdkConfiguration config.SDKConfiguration
 	hooks            *hooks.Hooks
@@ -27,6 +31,9 @@ func newChannels(rootSDK *ModerationAPI, sdkConfig config.SDKConfiguration, hook
 		rootSDK:          rootSDK,
 		sdkConfiguration: sdkConfig,
 		hooks:            hooks,
+		Policies:         newPolicies(rootSDK, sdkConfig, hooks),
+		Guidelines:       newGuidelines(rootSDK, sdkConfig, hooks),
+		Wordlists:        newWordlists(rootSDK, sdkConfig, hooks),
 	}
 }
 
