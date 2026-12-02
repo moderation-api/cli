@@ -56,6 +56,14 @@
       "description": "Rules that turn a channel's policy results into an action. Needs an organization key."
     },
     {
+      "name": "Campaigns",
+      "description": "Messaging campaigns (10DLC) and their registrations. Needs the campaign add-on."
+    },
+    {
+      "name": "Brands",
+      "description": "The brands that own messaging campaigns. Needs the campaign add-on."
+    },
+    {
       "name": "Voice",
       "description": "Real-time voice moderation over WebSocket."
     },
@@ -9540,14 +9548,14 @@
                     "additionalProperties": {}
                   },
                   "campaign": {
-                    "description": "The messaging campaign (10DLC) that sends this message. Requires the campaign add-on.",
+                    "description": "The messaging campaign (10DLC) that sends this message. Requires the campaign add-on. Create the campaign with `POST /campaigns` first, so its messages are checked against its registration from the first message.",
                     "type": "object",
                     "properties": {
                       "id": {
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 100,
-                        "description": "Your ID for the campaign, for example the TCR campaign ID. The campaign is created the first time we see it."
+                        "description": "Your ID for the campaign, for example the TCR campaign ID. Create the campaign with `POST /campaigns` before its first message. An unknown ID creates a campaign with no registration."
                       },
                       "brandId": {
                         "type": "string",
@@ -11114,7 +11122,7 @@
                                   "url_mismatch"
                                 ]
                               },
-                              "description": "The campaign signals of the message: off_purpose (the message is in a group that does not fit the purpose of the campaign), sender_missing, sender_similar, sender_mismatch (the sender name), url_not_declared, url_mismatch (the links). They are also the labels of the `campaign` policy in `policies`."
+                              "description": "The campaign signals of the message: off_purpose (the message is in a group that does not fit the registered description of the campaign), sender_missing, sender_similar, sender_mismatch (the sender name), url_not_declared, url_mismatch (the links). They are also the labels of the `campaign` policy in `policies`."
                             },
                             "cluster": {
                               "anyOf": [
@@ -11137,7 +11145,7 @@
                                     },
                                     "off_purpose": {
                                       "type": "boolean",
-                                      "description": "The group does not fit the purpose of the campaign, as registered or learned."
+                                      "description": "The group does not fit the registered description of the campaign. Always false when the campaign has no registered description."
                                     },
                                     "baseline_similarity": {
                                       "description": "How similar the message is to what the campaign is expected to send, from 0 to 1, or null when there is nothing to compare with yet.",
@@ -15667,6 +15675,2206 @@
         }
       }
     },
+    "/campaigns": {
+      "get": {
+        "operationId": "listCampaigns",
+        "summary": "List campaigns",
+        "description": "List the campaigns of the project. The list is paginated.",
+        "tags": [
+          "Campaigns"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "description": "Page number, starting at 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 20,
+              "description": "Number of items per page. Maximum 100.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "in": "query",
+            "name": "brandId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Campaigns retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "Your ID for the campaign."
+                          },
+                          "brandId": {
+                            "description": "Your ID for the brand that owns the campaign.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "accountId": {
+                            "description": "The ID of the account.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "subAccountId": {
+                            "description": "The ID of the sub-account.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "name": {
+                            "description": "The name of the campaign.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "useCases": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The registered use cases, as TCR codes."
+                          },
+                          "description": {
+                            "description": "What the campaign is for, as registered.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "registeredBrandNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The brand names in the registration."
+                          },
+                          "websites": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The websites in the registration."
+                          },
+                          "sampleMessages": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The sample messages in the registration."
+                          },
+                          "declared": {
+                            "type": "object",
+                            "properties": {
+                              "links": {
+                                "description": "The campaign sends links.",
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "phoneNumbers": {
+                                "description": "The campaign sends phone numbers.",
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "lending": {
+                                "description": "The campaign sends loan offers.",
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "ageGated": {
+                                "description": "The campaign sends age-gated content.",
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "links",
+                              "phoneNumbers",
+                              "lending",
+                              "ageGated"
+                            ],
+                            "additionalProperties": false,
+                            "description": "What the registration declared about the content. `null` means not known."
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "active",
+                              "paused"
+                            ],
+                            "description": "Whether the campaign is paused."
+                          },
+                          "createdAt": {
+                            "description": "When the campaign was created.",
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "description": "When the campaign was last changed.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "brandId",
+                          "accountId",
+                          "subAccountId",
+                          "name",
+                          "useCases",
+                          "description",
+                          "registeredBrandNames",
+                          "websites",
+                          "sampleMessages",
+                          "declared",
+                          "status",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The items on this page."
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "campaigns",
+        "x-speakeasy-name-override": "list",
+        "x-speakeasy-mcp": {
+          "title": "List campaigns",
+          "scopes": [
+            "read"
+          ],
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "x-speakeasy-pagination": {
+          "type": "offsetLimit",
+          "inputs": [
+            {
+              "name": "page",
+              "in": "parameters",
+              "type": "page"
+            },
+            {
+              "name": "pageSize",
+              "in": "parameters",
+              "type": "limit"
+            }
+          ],
+          "outputs": {
+            "results": "$.data",
+            "numPages": "$.pagination.totalPages"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCampaign",
+        "summary": "Create a campaign",
+        "description": "Create a campaign with its registration. Create each campaign before it sends its first message, so its messages are checked against the registration from the first message. A moderation request with an unknown campaign ID creates a campaign with no registration. Use the update endpoint to add the registration to such a campaign.",
+        "tags": [
+          "Campaigns"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Your ID for the campaign, for example the TCR campaign ID."
+                  },
+                  "brandId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "description": "Your ID for the brand that owns the campaign. The brand is created if it is new."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "accountId": {
+                    "description": "The ID of the account in your system that sends for this campaign.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "subAccountId": {
+                    "description": "The ID of the sub-account in your system that sends for this campaign.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "description": "The name of the campaign.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "useCases": {
+                    "description": "The registered use cases, as TCR codes, for example `[\"CUSTOMER_CARE\"]`. For a MIXED or LOW_VOLUME campaign, send its sub-use cases, for example `[\"ACCOUNT_NOTIFICATION\", \"CUSTOMER_CARE\", \"MARKETING\"]`. Each new group of similar messages is compared with them. Known codes: 2FA, ACCOUNT_NOTIFICATION, CUSTOMER_CARE, DELIVERY_NOTIFICATION, FRAUD_ALERT, HIGHER_EDUCATION, MARKETING, POLLING_VOTING, PUBLIC_SERVICE_ANNOUNCEMENT, SECURITY_ALERT, MIXED, LOW_VOLUME, AGENTS_FRANCHISES, CHARITY, EMERGENCY, K12_EDUCATION, POLITICAL, PROXY, PUBLIC_SAFETY_RESTRICTED, SOCIAL, SWEEPSTAKE. A code that is not in this list is also accepted. Maximum 10.",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 50,
+                      "pattern": "^[A-Z0-9_]+$"
+                    }
+                  },
+                  "description": {
+                    "description": "What the campaign is for, as registered (for example the TCR campaign description). Each new group of similar messages is compared with it.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 4000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "registeredBrandNames": {
+                    "description": "The brand names in the registration. Messages are expected to use one of them as the sender name. Maximum 20.",
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "websites": {
+                    "description": "The websites in the registration. Links in messages are expected to go to one of them. Maximum 20.",
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    }
+                  },
+                  "sampleMessages": {
+                    "description": "The sample messages in the registration. Maximum 20. They are the baseline that later messages are compared with.",
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  },
+                  "declared": {
+                    "description": "What the registration declared about the content. Use `null` for a value that you do not know.",
+                    "type": "object",
+                    "properties": {
+                      "links": {
+                        "description": "The campaign sends links.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "phoneNumbers": {
+                        "description": "The campaign sends phone numbers.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "lending": {
+                        "description": "The campaign sends loan offers.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "ageGated": {
+                        "description": "The campaign sends age-gated content.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              "example": {
+                "id": "CX7Y2KP",
+                "brandId": "BQ4N8ZR",
+                "name": "Order updates",
+                "useCases": [
+                  "CUSTOMER_CARE",
+                  "DELIVERY_NOTIFICATION"
+                ],
+                "description": "Shipping and delivery updates for orders placed on our web shop.",
+                "registeredBrandNames": [
+                  "Nordic Parcel"
+                ],
+                "websites": [
+                  "nordicparcel.dk"
+                ],
+                "sampleMessages": [
+                  "Nordic Parcel: Your order 4821 has shipped. Track it at nordicparcel.dk/t/4821"
+                ],
+                "declared": {
+                  "links": true,
+                  "phoneNumbers": false,
+                  "lending": false,
+                  "ageGated": false
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Campaign created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Your ID for the campaign."
+                    },
+                    "brandId": {
+                      "description": "Your ID for the brand that owns the campaign.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "accountId": {
+                      "description": "The ID of the account.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subAccountId": {
+                      "description": "The ID of the sub-account.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "description": "The name of the campaign.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "useCases": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The registered use cases, as TCR codes."
+                    },
+                    "description": {
+                      "description": "What the campaign is for, as registered.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "registeredBrandNames": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The brand names in the registration."
+                    },
+                    "websites": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The websites in the registration."
+                    },
+                    "sampleMessages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The sample messages in the registration."
+                    },
+                    "declared": {
+                      "type": "object",
+                      "properties": {
+                        "links": {
+                          "description": "The campaign sends links.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "phoneNumbers": {
+                          "description": "The campaign sends phone numbers.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "lending": {
+                          "description": "The campaign sends loan offers.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "ageGated": {
+                          "description": "The campaign sends age-gated content.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "links",
+                        "phoneNumbers",
+                        "lending",
+                        "ageGated"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What the registration declared about the content. `null` means not known."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "paused"
+                      ],
+                      "description": "Whether the campaign is paused."
+                    },
+                    "createdAt": {
+                      "description": "When the campaign was created.",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "description": "When the campaign was last changed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "brandId",
+                    "accountId",
+                    "subAccountId",
+                    "name",
+                    "useCases",
+                    "description",
+                    "registeredBrandNames",
+                    "websites",
+                    "sampleMessages",
+                    "declared",
+                    "status",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "campaigns",
+        "x-speakeasy-name-override": "create",
+        "x-speakeasy-mcp": {
+          "title": "Create a campaign",
+          "scopes": [
+            "write"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      }
+    },
+    "/campaigns/{id}": {
+      "get": {
+        "operationId": "getCampaign",
+        "summary": "Get a campaign",
+        "description": "Get a campaign by your ID for it.",
+        "tags": [
+          "Campaigns"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "Your ID for the campaign."
+            },
+            "required": true,
+            "description": "Your ID for the campaign."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Campaign retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Your ID for the campaign."
+                    },
+                    "brandId": {
+                      "description": "Your ID for the brand that owns the campaign.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "accountId": {
+                      "description": "The ID of the account.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subAccountId": {
+                      "description": "The ID of the sub-account.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "description": "The name of the campaign.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "useCases": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The registered use cases, as TCR codes."
+                    },
+                    "description": {
+                      "description": "What the campaign is for, as registered.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "registeredBrandNames": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The brand names in the registration."
+                    },
+                    "websites": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The websites in the registration."
+                    },
+                    "sampleMessages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The sample messages in the registration."
+                    },
+                    "declared": {
+                      "type": "object",
+                      "properties": {
+                        "links": {
+                          "description": "The campaign sends links.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "phoneNumbers": {
+                          "description": "The campaign sends phone numbers.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "lending": {
+                          "description": "The campaign sends loan offers.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "ageGated": {
+                          "description": "The campaign sends age-gated content.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "links",
+                        "phoneNumbers",
+                        "lending",
+                        "ageGated"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What the registration declared about the content. `null` means not known."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "paused"
+                      ],
+                      "description": "Whether the campaign is paused."
+                    },
+                    "createdAt": {
+                      "description": "When the campaign was created.",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "description": "When the campaign was last changed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "brandId",
+                    "accountId",
+                    "subAccountId",
+                    "name",
+                    "useCases",
+                    "description",
+                    "registeredBrandNames",
+                    "websites",
+                    "sampleMessages",
+                    "declared",
+                    "status",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "campaigns",
+        "x-speakeasy-name-override": "retrieve",
+        "x-speakeasy-mcp": {
+          "title": "Get a campaign",
+          "scopes": [
+            "read"
+          ],
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      "put": {
+        "operationId": "updateCampaign",
+        "summary": "Update a campaign",
+        "description": "Update a campaign. Fields that you do not send stay as they are. If the ID is new, the campaign is created.",
+        "tags": [
+          "Campaigns"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Your ID for the campaign."
+            },
+            "required": true,
+            "description": "Your ID for the campaign."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "brandId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "description": "Your ID for the brand that owns the campaign. The brand is created if it is new."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "accountId": {
+                    "description": "The ID of the account in your system that sends for this campaign.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "subAccountId": {
+                    "description": "The ID of the sub-account in your system that sends for this campaign.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "description": "The name of the campaign.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "useCases": {
+                    "description": "The registered use cases, as TCR codes, for example `[\"CUSTOMER_CARE\"]`. For a MIXED or LOW_VOLUME campaign, send its sub-use cases, for example `[\"ACCOUNT_NOTIFICATION\", \"CUSTOMER_CARE\", \"MARKETING\"]`. Each new group of similar messages is compared with them. Known codes: 2FA, ACCOUNT_NOTIFICATION, CUSTOMER_CARE, DELIVERY_NOTIFICATION, FRAUD_ALERT, HIGHER_EDUCATION, MARKETING, POLLING_VOTING, PUBLIC_SERVICE_ANNOUNCEMENT, SECURITY_ALERT, MIXED, LOW_VOLUME, AGENTS_FRANCHISES, CHARITY, EMERGENCY, K12_EDUCATION, POLITICAL, PROXY, PUBLIC_SAFETY_RESTRICTED, SOCIAL, SWEEPSTAKE. A code that is not in this list is also accepted. Maximum 10.",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 50,
+                      "pattern": "^[A-Z0-9_]+$"
+                    }
+                  },
+                  "description": {
+                    "description": "What the campaign is for, as registered (for example the TCR campaign description). Each new group of similar messages is compared with it.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 4000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "registeredBrandNames": {
+                    "description": "The brand names in the registration. Messages are expected to use one of them as the sender name. Maximum 20.",
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "websites": {
+                    "description": "The websites in the registration. Links in messages are expected to go to one of them. Maximum 20.",
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    }
+                  },
+                  "sampleMessages": {
+                    "description": "The sample messages in the registration. Maximum 20. They are the baseline that later messages are compared with.",
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  },
+                  "declared": {
+                    "description": "What the registration declared about the content. Use `null` for a value that you do not know.",
+                    "type": "object",
+                    "properties": {
+                      "links": {
+                        "description": "The campaign sends links.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "phoneNumbers": {
+                        "description": "The campaign sends phone numbers.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "lending": {
+                        "description": "The campaign sends loan offers.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "ageGated": {
+                        "description": "The campaign sends age-gated content.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "websites": [
+                  "nordicparcel.dk",
+                  "nordicparcel.com"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Campaign saved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Your ID for the campaign."
+                    },
+                    "brandId": {
+                      "description": "Your ID for the brand that owns the campaign.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "accountId": {
+                      "description": "The ID of the account.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subAccountId": {
+                      "description": "The ID of the sub-account.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "description": "The name of the campaign.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "useCases": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The registered use cases, as TCR codes."
+                    },
+                    "description": {
+                      "description": "What the campaign is for, as registered.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "registeredBrandNames": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The brand names in the registration."
+                    },
+                    "websites": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The websites in the registration."
+                    },
+                    "sampleMessages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The sample messages in the registration."
+                    },
+                    "declared": {
+                      "type": "object",
+                      "properties": {
+                        "links": {
+                          "description": "The campaign sends links.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "phoneNumbers": {
+                          "description": "The campaign sends phone numbers.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "lending": {
+                          "description": "The campaign sends loan offers.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "ageGated": {
+                          "description": "The campaign sends age-gated content.",
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "links",
+                        "phoneNumbers",
+                        "lending",
+                        "ageGated"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What the registration declared about the content. `null` means not known."
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "paused"
+                      ],
+                      "description": "Whether the campaign is paused."
+                    },
+                    "createdAt": {
+                      "description": "When the campaign was created.",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "description": "When the campaign was last changed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "brandId",
+                    "accountId",
+                    "subAccountId",
+                    "name",
+                    "useCases",
+                    "description",
+                    "registeredBrandNames",
+                    "websites",
+                    "sampleMessages",
+                    "declared",
+                    "status",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "campaigns",
+        "x-speakeasy-name-override": "update",
+        "x-speakeasy-mcp": {
+          "title": "Update a campaign",
+          "scopes": [
+            "destructive"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        }
+      },
+      "delete": {
+        "operationId": "deleteCampaign",
+        "summary": "Delete a campaign",
+        "description": "Delete a campaign and its registration. The campaign is created again, without a registration, the next time a moderation request names it.",
+        "tags": [
+          "Campaigns"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "Your ID for the campaign."
+            },
+            "required": true,
+            "description": "Your ID for the campaign."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Campaign deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean",
+                      "description": "Whether the campaign was deleted."
+                    },
+                    "id": {
+                      "type": "string",
+                      "description": "Your ID for the campaign."
+                    }
+                  },
+                  "required": [
+                    "deleted",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "campaigns",
+        "x-speakeasy-name-override": "delete",
+        "x-speakeasy-mcp": {
+          "title": "Delete a campaign",
+          "scopes": [
+            "destructive"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        }
+      }
+    },
+    "/brands": {
+      "get": {
+        "operationId": "listBrands",
+        "summary": "List brands",
+        "description": "List the brands of the project. The list is paginated.",
+        "tags": [
+          "Brands"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "description": "Page number, starting at 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 20,
+              "description": "Number of items per page. Maximum 100.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Brands retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "Your ID for the brand."
+                          },
+                          "name": {
+                            "description": "The name of the brand.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "enabled",
+                              "blocked"
+                            ],
+                            "description": "Whether the brand is blocked."
+                          },
+                          "createdAt": {
+                            "description": "When the brand was created.",
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "description": "When the brand was last changed.",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "status",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The items on this page."
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "brands",
+        "x-speakeasy-name-override": "list",
+        "x-speakeasy-mcp": {
+          "title": "List brands",
+          "scopes": [
+            "read"
+          ],
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "x-speakeasy-pagination": {
+          "type": "offsetLimit",
+          "inputs": [
+            {
+              "name": "page",
+              "in": "parameters",
+              "type": "page"
+            },
+            {
+              "name": "pageSize",
+              "in": "parameters",
+              "type": "limit"
+            }
+          ],
+          "outputs": {
+            "results": "$.data",
+            "numPages": "$.pagination.totalPages"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createBrand",
+        "summary": "Create a brand",
+        "description": "Create a brand with its name. A moderation request or a campaign with an unknown brand ID also creates the brand, but with no name. Create the brand first to show its name in the dashboard and in the brand endpoints.",
+        "tags": [
+          "Brands"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Your ID for the brand, for example the TCR brand ID."
+                  },
+                  "name": {
+                    "description": "The name of the brand.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              "example": {
+                "id": "BQ4N8ZR",
+                "name": "Nordic Parcel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Brand created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Your ID for the brand."
+                    },
+                    "name": {
+                      "description": "The name of the brand.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "enabled",
+                        "blocked"
+                      ],
+                      "description": "Whether the brand is blocked."
+                    },
+                    "createdAt": {
+                      "description": "When the brand was created.",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "description": "When the brand was last changed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "status",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "brands",
+        "x-speakeasy-name-override": "create",
+        "x-speakeasy-mcp": {
+          "title": "Create a brand",
+          "scopes": [
+            "write"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      }
+    },
+    "/brands/{id}": {
+      "get": {
+        "operationId": "getBrand",
+        "summary": "Get a brand",
+        "description": "Get a brand by your ID for it.",
+        "tags": [
+          "Brands"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "Your ID for the brand."
+            },
+            "required": true,
+            "description": "Your ID for the brand."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Brand retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Your ID for the brand."
+                    },
+                    "name": {
+                      "description": "The name of the brand.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "enabled",
+                        "blocked"
+                      ],
+                      "description": "Whether the brand is blocked."
+                    },
+                    "createdAt": {
+                      "description": "When the brand was created.",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "description": "When the brand was last changed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "status",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "brands",
+        "x-speakeasy-name-override": "retrieve",
+        "x-speakeasy-mcp": {
+          "title": "Get a brand",
+          "scopes": [
+            "read"
+          ],
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      "put": {
+        "operationId": "updateBrand",
+        "summary": "Update a brand",
+        "description": "Update a brand. Fields that you do not send stay as they are. If the ID is new, the brand is created.",
+        "tags": [
+          "Brands"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Your ID for the brand."
+            },
+            "required": true,
+            "description": "Your ID for the brand."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "The name of the brand.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Brand saved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Your ID for the brand."
+                    },
+                    "name": {
+                      "description": "The name of the brand.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "enabled",
+                        "blocked"
+                      ],
+                      "description": "Whether the brand is blocked."
+                    },
+                    "createdAt": {
+                      "description": "When the brand was created.",
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "description": "When the brand was last changed.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "status",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "brands",
+        "x-speakeasy-name-override": "update",
+        "x-speakeasy-mcp": {
+          "title": "Update a brand",
+          "scopes": [
+            "destructive"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        }
+      },
+      "delete": {
+        "operationId": "deleteBrand",
+        "summary": "Delete a brand",
+        "description": "Delete a brand. Its campaigns stay, without a brand. The brand is created again the next time a moderation request names it.",
+        "tags": [
+          "Brands"
+        ],
+        "security": [
+          {
+            "Authorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "Your ID for the brand."
+            },
+            "required": true,
+            "description": "Your ID for the brand."
+          },
+          {
+            "in": "header",
+            "name": "Project-Id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project to act on, by ID or name. Required with an organization key unless the key reaches only one project; list projects with GET /projects. A project key acts on its own project and needs no value: naming another one is an error.",
+            "x-speakeasy-name-override": "projectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Brand deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean",
+                      "description": "Whether the brand was deleted."
+                    },
+                    "id": {
+                      "type": "string",
+                      "description": "Your ID for the brand."
+                    }
+                  },
+                  "required": [
+                    "deleted",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionDeniedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Retry after the number of seconds in the `Retry-After` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitError"
+                }
+              }
+            }
+          }
+        },
+        "x-speakeasy-group": "brands",
+        "x-speakeasy-name-override": "delete",
+        "x-speakeasy-mcp": {
+          "title": "Delete a brand",
+          "scopes": [
+            "destructive"
+          ],
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        }
+      }
+    },
     "/stream": {
       "get": {
         "tags": [
@@ -19105,7 +21313,9 @@
               "accountId": "acct_123",
               "subAccountId": null,
               "name": "Appointment reminders",
-              "useCase": "CUSTOMER_CARE",
+              "useCases": [
+                "CUSTOMER_CARE"
+              ],
               "description": "Appointment reminders for patients of Marlowe Dental Care.",
               "registeredBrandNames": [
                 "Marlowe Dental Care"
@@ -19164,12 +21374,12 @@
               "null"
             ]
           },
-          "useCase": {
-            "description": "The registered use case.",
-            "type": [
-              "string",
-              "null"
-            ]
+          "useCases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The registered use cases, as TCR codes."
           },
           "description": {
             "description": "What the campaign is for, as registered.",
@@ -19263,7 +21473,7 @@
           "accountId",
           "subAccountId",
           "name",
-          "useCase",
+          "useCases",
           "description",
           "registeredBrandNames",
           "websites",
@@ -19333,7 +21543,9 @@
               "accountId": "acct_123",
               "subAccountId": null,
               "name": "Appointment reminders",
-              "useCase": "CUSTOMER_CARE",
+              "useCases": [
+                "CUSTOMER_CARE"
+              ],
               "description": "Appointment reminders for patients of Marlowe Dental Care.",
               "registeredBrandNames": [
                 "Marlowe Dental Care"
@@ -19592,7 +21804,9 @@
                 "accountId": "acct_123",
                 "subAccountId": null,
                 "name": "Appointment reminders",
-                "useCase": "CUSTOMER_CARE",
+                "useCases": [
+                  "CUSTOMER_CARE"
+                ],
                 "description": "Appointment reminders for patients of Marlowe Dental Care.",
                 "registeredBrandNames": [
                   "Marlowe Dental Care"
@@ -19772,7 +21986,9 @@
                 "accountId": "acct_123",
                 "subAccountId": null,
                 "name": "Appointment reminders",
-                "useCase": "CUSTOMER_CARE",
+                "useCases": [
+                  "CUSTOMER_CARE"
+                ],
                 "description": "Appointment reminders for patients of Marlowe Dental Care.",
                 "registeredBrandNames": [
                   "Marlowe Dental Care"
@@ -19868,7 +22084,9 @@
                 "accountId": "acct_123",
                 "subAccountId": null,
                 "name": "Appointment reminders",
-                "useCase": "CUSTOMER_CARE",
+                "useCases": [
+                  "CUSTOMER_CARE"
+                ],
                 "description": "Appointment reminders for patients of Marlowe Dental Care.",
                 "registeredBrandNames": [
                   "Marlowe Dental Care"
@@ -19954,7 +22172,9 @@
                 "accountId": "acct_123",
                 "subAccountId": null,
                 "name": "Appointment reminders",
-                "useCase": "CUSTOMER_CARE",
+                "useCases": [
+                  "CUSTOMER_CARE"
+                ],
                 "description": "Appointment reminders for patients of Marlowe Dental Care.",
                 "registeredBrandNames": [
                   "Marlowe Dental Care"
@@ -20065,7 +22285,9 @@
                 "accountId": "acct_123",
                 "subAccountId": null,
                 "name": "Appointment reminders",
-                "useCase": "CUSTOMER_CARE",
+                "useCases": [
+                  "CUSTOMER_CARE"
+                ],
                 "description": "Appointment reminders for patients of Marlowe Dental Care.",
                 "registeredBrandNames": [
                   "Marlowe Dental Care"

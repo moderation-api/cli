@@ -1,12 +1,12 @@
 lockVersion: 2.0.0
 id: f6fec850-ef66-45dd-9a18-cec7cc0801ce
 management:
-  docChecksum: 121c8c51b4e68a0741a2032b8a97c8a7
+  docChecksum: b621bd9bf0d8c7d55fec284e3c0b253e
   docVersion: 1.1.0
   speakeasyVersion: internal
   generationVersion: internal
-  releaseVersion: 0.8.0
-  configChecksum: e67f583bbe8f9a9fc097f32fcf93284a
+  releaseVersion: 0.9.0
+  configChecksum: 0fff5a9e5e6c6cdd418eb3c9c425f6fe
   repoURL: https://github.com/moderation-api/cli
   installationURL: https://github.com/moderation-api/cli
   published: true
@@ -94,6 +94,30 @@ trackedFiles:
     last_write_checksum: sha1:6a3bd242b8aaa1f2782a6522a5dea213aedcea32
   internal/cli/authors/update.go:
     last_write_checksum: sha1:0c5b4bc8f0af5f445a8b0cafe2df7da28540896a
+  internal/cli/brands/create.go:
+    last_write_checksum: sha1:93ae24e304d63a058bd25de5a8e664b83e697623
+  internal/cli/brands/delete.go:
+    last_write_checksum: sha1:ec7c41a13c88606a570f29e8c22d250f7e037527
+  internal/cli/brands/list.go:
+    last_write_checksum: sha1:cc526d72cc931d97f920e5b9188c1ecfa876d1a0
+  internal/cli/brands/retrieve.go:
+    last_write_checksum: sha1:9e273747c8674983cda21b7bfd003cfca943d223
+  internal/cli/brands/root.go:
+    last_write_checksum: sha1:28ed8f70beda124c19f958dcb8785155f6e09ed2
+  internal/cli/brands/update.go:
+    last_write_checksum: sha1:eb351efdf2e2e46c183965104c90a34f6903b4ba
+  internal/cli/campaigns/create.go:
+    last_write_checksum: sha1:f798b15cb316e7f0de6c11a410e10ed735569d40
+  internal/cli/campaigns/delete.go:
+    last_write_checksum: sha1:8e020d3ea834115c9a0f4ee08df43209696834b2
+  internal/cli/campaigns/list.go:
+    last_write_checksum: sha1:99f7041c20a4c87e7983336ea738ad750ae80653
+  internal/cli/campaigns/retrieve.go:
+    last_write_checksum: sha1:e85dd12298fdad4b98d0160a7447ba547e6e8be1
+  internal/cli/campaigns/root.go:
+    last_write_checksum: sha1:74360100c47c440b0749114512e121e72864e0d2
+  internal/cli/campaigns/update.go:
+    last_write_checksum: sha1:ecefcc3e3069d6445912836ca6fe2535219539dd
   internal/cli/channels/create.go:
     last_write_checksum: sha1:c7bdd4f235f89f3839925dc387f8a1b0539bb72a
   internal/cli/channels/delete.go:
@@ -137,7 +161,7 @@ trackedFiles:
   internal/cli/content/root.go:
     last_write_checksum: sha1:785c6f2a7a640f7d8c59f657a2648e31f78661c9
   internal/cli/content/submit.go:
-    last_write_checksum: sha1:fc72b2c0589b0c692de8a50132d5587593f6ccd2
+    last_write_checksum: sha1:485b910c091138df828dffb043a0b1be3afa9060
   internal/cli/feedback/create.go:
     last_write_checksum: sha1:1e22b74d4129da1cc98e9500a4e279f825d49567
   internal/cli/feedback/root.go:
@@ -181,7 +205,7 @@ trackedFiles:
   internal/cli/queue/root.go:
     last_write_checksum: sha1:ce2788b28359a23ff98a244ac90b71a827c16e63
   internal/cli/root.go:
-    last_write_checksum: sha1:41b2ea9ef42f898aee7f8d7f4b889d9b7dd4090c
+    last_write_checksum: sha1:f66d81ebc151db2b33dbe8224b5289ec3d773fa6
   internal/cli/rules/create.go:
     last_write_checksum: sha1:5b0f879f597c0f2a96f676dbaffffe37c8725d84
   internal/cli/rules/delete.go:
@@ -199,7 +223,7 @@ trackedFiles:
   internal/cli/rules/update.go:
     last_write_checksum: sha1:8246eadbb324eaa77906b1918ef983e4d2edfb93
   internal/cli/version.go:
-    last_write_checksum: sha1:7f3f45c6c2ce1b748bfc5b86c95248d9d20bea0b
+    last_write_checksum: sha1:511dc0b5d1ae80c2a6ed4500107e68f9412f02da
   internal/cli/webhooks/create.go:
     last_write_checksum: sha1:b6f1cda7c81132e272a16842a62d7e076ff26e5b
   internal/cli/webhooks/delete.go:
@@ -306,6 +330,10 @@ trackedFiles:
     last_write_checksum: sha1:eb2143b8ecfa3044b599462841bd90d70671bf3b
   internal/sdk/authors.go:
     last_write_checksum: sha1:d6ee77fd488d6dfd1225315f04691fbddf772e11
+  internal/sdk/brands.go:
+    last_write_checksum: sha1:800aa45dc7ca913286a506d55589b29e61ca303b
+  internal/sdk/campaigns.go:
+    last_write_checksum: sha1:df5b30f0d38c200119e3c3eb9e7ec4e5c3689aa5
   internal/sdk/channels.go:
     last_write_checksum: sha1:16f645440adacddf908a85cfce4df4e7a67a745f
   internal/sdk/content.go:
@@ -376,6 +404,10 @@ trackedFiles:
     last_write_checksum: sha1:dafdfd1d349f31ed9de63b05537018b44993be23
   internal/sdk/models/operations/createauthor.go:
     last_write_checksum: sha1:3c1c999156631ee94c86983931480460f1330f8d
+  internal/sdk/models/operations/createbrand.go:
+    last_write_checksum: sha1:135b7a758e72d446fa8e83c868cc0a3426d4c6e4
+  internal/sdk/models/operations/createcampaign.go:
+    last_write_checksum: sha1:3a84ff51328369a34bff97e0dcbdec341aafdf7a
   internal/sdk/models/operations/createchannel.go:
     last_write_checksum: sha1:7418ba8327dcfd0855b6e1eb972bd8581a468635
   internal/sdk/models/operations/createfeedback.go:
@@ -394,6 +426,10 @@ trackedFiles:
     last_write_checksum: sha1:e06dc2aeeecb7a5dcf6f13c449ceb7c8b7bad1cd
   internal/sdk/models/operations/deleteauthor.go:
     last_write_checksum: sha1:6567cb4ab5ce735f00d693abce4aca1e438fe5d4
+  internal/sdk/models/operations/deletebrand.go:
+    last_write_checksum: sha1:267b7e1dc48d40815ca29fb7193c61f704d29c8b
+  internal/sdk/models/operations/deletecampaign.go:
+    last_write_checksum: sha1:012930209cd37594103815b80121368ae28dc289
   internal/sdk/models/operations/deletechannel.go:
     last_write_checksum: sha1:56bc579ab3988828b4fb9b66cf8ffe62cd48e800
   internal/sdk/models/operations/deleteproject.go:
@@ -428,6 +464,10 @@ trackedFiles:
     last_write_checksum: sha1:8e138d6643add7328c31f3a9b176d90f3791164b
   internal/sdk/models/operations/getauthor.go:
     last_write_checksum: sha1:4b82d2edd4b504b9b87b92477f8435dd6314b634
+  internal/sdk/models/operations/getbrand.go:
+    last_write_checksum: sha1:2e13c609c1fed66fe0ffcee6f00ecb2d4201db38
+  internal/sdk/models/operations/getcampaign.go:
+    last_write_checksum: sha1:36a47c6e56fc4730b2aac3c07b82be10ea4158c7
   internal/sdk/models/operations/getchannel.go:
     last_write_checksum: sha1:ae540e0d8036024b76eb4df28a033eff7fe3296d
   internal/sdk/models/operations/getchannelguidelines.go:
@@ -458,6 +498,10 @@ trackedFiles:
     last_write_checksum: sha1:12d64ab54de1d63e93071b436b80ea97aa62ed6a
   internal/sdk/models/operations/listauthors.go:
     last_write_checksum: sha1:7eae1f5b1ea69b7b626a0ac34312cf25dd769ab5
+  internal/sdk/models/operations/listbrands.go:
+    last_write_checksum: sha1:43571008ff0e5b6075293df27ad90531d2844dcf
+  internal/sdk/models/operations/listcampaigns.go:
+    last_write_checksum: sha1:fb715161b554135a518e8d48bd443d8150b3014b
   internal/sdk/models/operations/listchannels.go:
     last_write_checksum: sha1:552e19679de72238e62a01a8e08d94a4c7663072
   internal/sdk/models/operations/listprojects.go:
@@ -485,7 +529,7 @@ trackedFiles:
   internal/sdk/models/operations/simulaterules.go:
     last_write_checksum: sha1:796fb01cd9ff49f260b20035138df6e09406b0de
   internal/sdk/models/operations/submitcontent.go:
-    last_write_checksum: sha1:9bb7f7b58fb643405f3537d10b0176fa3dde88fe
+    last_write_checksum: sha1:05a142f7d17ceb2eeffcec6c9823e18938015875
   internal/sdk/models/operations/suspendauthor.go:
     last_write_checksum: sha1:af885ce2174abc6695e4dbaddd7b468d50d47bdd
   internal/sdk/models/operations/unblockauthor.go:
@@ -496,6 +540,10 @@ trackedFiles:
     last_write_checksum: sha1:bdd668d1dd1d7d164eac482e10050cd4b8a80bf9
   internal/sdk/models/operations/updateauthor.go:
     last_write_checksum: sha1:eb3a11575332a391a0ec50c2cf719aedac85b07d
+  internal/sdk/models/operations/updatebrand.go:
+    last_write_checksum: sha1:264f1c1b26621b8aa5b6d23bc52f4ad618edc63c
+  internal/sdk/models/operations/updatecampaign.go:
+    last_write_checksum: sha1:844f060e5fb59fa800388aec7081d78bfdd45720
   internal/sdk/models/operations/updatechannel.go:
     last_write_checksum: sha1:150d2f8295af76c6b106e39c72c517a2a07bf3da
   internal/sdk/models/operations/updatechannelguidelines.go:
@@ -533,7 +581,7 @@ trackedFiles:
   internal/sdk/models/sdkerrors/sdkdefaulterror.go:
     last_write_checksum: sha1:437b3a3eacb54d8648a68f80b3cd38fa5019f006
   internal/sdk/moderationapi.go:
-    last_write_checksum: sha1:a6e718023d3fea77dd9081ef68b182aaffbb27b3
+    last_write_checksum: sha1:2b798dcd47cfa5776a161f6a3ac230af92f803d7
   internal/sdk/optionalnullable/optionalnullable.go:
     last_write_checksum: sha1:b828c94c45116e632925027e4e2c211e971e04e2
   internal/sdk/optionalnullable/optionalnullable_test.go:
@@ -599,9 +647,9 @@ trackedFiles:
   internal/testclient/testclient.go:
     last_write_checksum: sha1:7107e59d336235c44af152c5a61ee3896a7841fa
   internal/usage/bodyschemas.go:
-    last_write_checksum: sha1:59fe0004e033d073edcc039411c5454b7b66b02a
+    last_write_checksum: sha1:2b41d70934a0b1024cce4d7e39eab3f4fd51132d
   internal/usage/schema.go:
-    last_write_checksum: sha1:37fbec22f4f680ee7ca58c67a1ca60a14ec9889e
+    last_write_checksum: sha1:40eef740211f82cd8d3e688bbd7b6d65ef73aba3
   scripts/install.ps1:
     last_write_checksum: sha1:bd3a52c28f647ed881c6e8d72abf2d84216976c9
   scripts/install.sh:
@@ -1923,4 +1971,164 @@ examples:
           application/json: {"type": "not_found_error", "code": "resource_not_found", "message": "Not found", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://lasting-signature.name"}
         "429":
           application/json: {"type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Rate limit exceeded", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://superior-pharmacopoeia.biz/"}
+  listCampaigns:
+    speakeasy-default-list-campaigns:
+      parameters:
+        query:
+          page: 1
+          pageSize: 20
+      responses:
+        "200":
+          application/json: {"data": [], "pagination": {"page": 145465, "pageSize": 804569, "total": 69084, "totalPages": 642262, "hasMore": false}}
+        "401":
+          application/json: {"type": "authentication_error", "code": "unauthorized", "message": "Authorization not provided", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://big-citizen.info/"}
+        "403":
+          application/json: {"type": "permission_error", "code": "permission_denied", "message": "Insufficient access", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://slight-vision.biz"}
+        "429":
+          application/json: {"type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Rate limit exceeded", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://silent-fisherman.com/"}
+  createCampaign:
+    speakeasy-default-create-campaign:
+      requestBody:
+        application/json: {"id": "<id>"}
+      responses:
+        "200":
+          application/json: {"id": "<id>", "brandId": "<id>", "accountId": null, "subAccountId": "<id>", "name": "<value>", "useCases": [], "description": "never supposing dimly denitrify angrily", "registeredBrandNames": [], "websites": ["<value 1>", "<value 2>", "<value 3>"], "sampleMessages": ["<value 1>", "<value 2>", "<value 3>"], "declared": {"links": true, "phoneNumbers": false, "lending": false, "ageGated": false}, "status": "paused", "createdAt": "1720760103255", "updatedAt": "1735682674113"}
+        "400":
+          application/json: {"type": "invalid_request_error", "code": "invalid_request", "message": "Invalid input data", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://shoddy-alb.org/"}
+        "401":
+          application/json: {"type": "authentication_error", "code": "unauthorized", "message": "Authorization not provided", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://helpful-lox.net"}
+        "403":
+          application/json: {"type": "permission_error", "code": "permission_denied", "message": "Insufficient access", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://hidden-hexagon.net/"}
+        "429":
+          application/json: {"type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Rate limit exceeded", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://splendid-someplace.net"}
+  getCampaign:
+    speakeasy-default-get-campaign:
+      parameters:
+        path:
+          id: "<id>"
+      responses:
+        "200":
+          application/json: {"id": "<id>", "brandId": "<id>", "accountId": "<id>", "subAccountId": "<id>", "name": null, "useCases": ["<value 1>", "<value 2>", "<value 3>"], "description": "fortunately obesity heavy understanding in-joke um so", "registeredBrandNames": ["<value 1>", "<value 2>"], "websites": ["<value 1>", "<value 2>", "<value 3>"], "sampleMessages": [], "declared": {"links": false, "phoneNumbers": true, "lending": false, "ageGated": false}, "status": "paused", "createdAt": "1731551550893", "updatedAt": "1735672912960"}
+        "401":
+          application/json: {"type": "authentication_error", "code": "unauthorized", "message": "Authorization not provided", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://excellent-napkin.info"}
+        "403":
+          application/json: {"type": "permission_error", "code": "permission_denied", "message": "Insufficient access", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://valuable-topsail.com/"}
+        "404":
+          application/json: {"type": "not_found_error", "code": "resource_not_found", "message": "Not found", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://respectful-hydrocarbon.com/"}
+        "429":
+          application/json: {"type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Rate limit exceeded", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://incomplete-blossom.net"}
+  updateCampaign:
+    speakeasy-default-update-campaign:
+      parameters:
+        path:
+          id: "<id>"
+      requestBody:
+        application/json: {}
+      responses:
+        "200":
+          application/json: {"id": "<id>", "brandId": "<id>", "accountId": "<id>", "subAccountId": "<id>", "name": "<value>", "useCases": [], "description": "see with determined however ugh inasmuch obstruct self-assured", "registeredBrandNames": [], "websites": ["<value 1>", "<value 2>", "<value 3>"], "sampleMessages": ["<value 1>", "<value 2>"], "declared": {"links": false, "phoneNumbers": true, "lending": true, "ageGated": true}, "status": "active", "createdAt": "1727844440876", "updatedAt": "1735663461718"}
+        "400":
+          application/json: {"type": "invalid_request_error", "code": "invalid_request", "message": "Invalid input data", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://tame-valley.org/"}
+        "401":
+          application/json: {"type": "authentication_error", "code": "unauthorized", "message": "Authorization not provided", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://similar-hornet.name/"}
+        "403":
+          application/json: {"type": "permission_error", "code": "permission_denied", "message": "Insufficient access", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://overdue-trick.net/"}
+        "429":
+          application/json: {"type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Rate limit exceeded", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://querulous-sonar.net/"}
+  deleteCampaign:
+    speakeasy-default-delete-campaign:
+      parameters:
+        path:
+          id: "<id>"
+      responses:
+        "200":
+          application/json: {"deleted": false, "id": "<id>"}
+        "401":
+          application/json: {"type": "authentication_error", "code": "unauthorized", "message": "Authorization not provided", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://unkempt-cornet.info"}
+        "403":
+          application/json: {"type": "permission_error", "code": "permission_denied", "message": "Insufficient access", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://boring-goodwill.biz/"}
+        "404":
+          application/json: {"type": "not_found_error", "code": "resource_not_found", "message": "Not found", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://uneven-birdbath.org/"}
+        "429":
+          application/json: {"type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Rate limit exceeded", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://blind-recovery.name/"}
+  listBrands:
+    speakeasy-default-list-brands:
+      parameters:
+        query:
+          page: 1
+          pageSize: 20
+      responses:
+        "200":
+          application/json: {"data": [{"id": "<id>", "name": "<value>", "status": "enabled", "createdAt": "1712153590349", "updatedAt": "1735625753598"}], "pagination": {"page": 94911, "pageSize": 218293, "total": 140672, "totalPages": 809958, "hasMore": true}}
+        "401":
+          application/json: {"type": "authentication_error", "code": "unauthorized", "message": "Authorization not provided", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://stark-kinase.biz"}
+        "403":
+          application/json: {"type": "permission_error", "code": "permission_denied", "message": "Insufficient access", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://quiet-mythology.name"}
+        "429":
+          application/json: {"type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Rate limit exceeded", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://easy-tenement.name"}
+  createBrand:
+    speakeasy-default-create-brand:
+      requestBody:
+        application/json: {"id": "<id>"}
+      responses:
+        "200":
+          application/json: {"id": "<id>", "name": null, "status": "blocked", "createdAt": "1716271993684", "updatedAt": "1735658158318"}
+        "400":
+          application/json: {"type": "invalid_request_error", "code": "invalid_request", "message": "Invalid input data", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://our-colonialism.info"}
+        "401":
+          application/json: {"type": "authentication_error", "code": "unauthorized", "message": "Authorization not provided", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://glossy-clavicle.net"}
+        "403":
+          application/json: {"type": "permission_error", "code": "permission_denied", "message": "Insufficient access", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://zealous-effector.info"}
+        "429":
+          application/json: {"type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Rate limit exceeded", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://able-compromise.name"}
+  getBrand:
+    speakeasy-default-get-brand:
+      parameters:
+        path:
+          id: "<id>"
+      responses:
+        "200":
+          application/json: {"id": "<id>", "name": "<value>", "status": "blocked", "createdAt": "1713947490661", "updatedAt": "1735679472554"}
+        "401":
+          application/json: {"type": "authentication_error", "code": "unauthorized", "message": "Authorization not provided", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://far-corporation.org"}
+        "403":
+          application/json: {"type": "permission_error", "code": "permission_denied", "message": "Insufficient access", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://failing-final.org"}
+        "404":
+          application/json: {"type": "not_found_error", "code": "resource_not_found", "message": "Not found", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://cautious-spring.com"}
+        "429":
+          application/json: {"type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Rate limit exceeded", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://caring-glider.name"}
+  updateBrand:
+    speakeasy-default-update-brand:
+      parameters:
+        path:
+          id: "<id>"
+      requestBody:
+        application/json: {}
+      responses:
+        "200":
+          application/json: {"id": "<id>", "name": null, "status": "blocked", "createdAt": "1705482197258", "updatedAt": "1735678471670"}
+        "400":
+          application/json: {"type": "invalid_request_error", "code": "invalid_request", "message": "Invalid input data", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://favorable-pillbox.biz"}
+        "401":
+          application/json: {"type": "authentication_error", "code": "unauthorized", "message": "Authorization not provided", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://stable-spirit.name"}
+        "403":
+          application/json: {"type": "permission_error", "code": "permission_denied", "message": "Insufficient access", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://cultivated-cork.com/"}
+        "429":
+          application/json: {"type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Rate limit exceeded", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://precious-pneumonia.info/"}
+  deleteBrand:
+    speakeasy-default-delete-brand:
+      parameters:
+        path:
+          id: "<id>"
+      responses:
+        "200":
+          application/json: {"deleted": true, "id": "<id>"}
+        "401":
+          application/json: {"type": "authentication_error", "code": "unauthorized", "message": "Authorization not provided", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://general-cornet.name/"}
+        "403":
+          application/json: {"type": "permission_error", "code": "permission_denied", "message": "Insufficient access", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://good-effector.net/"}
+        "404":
+          application/json: {"type": "not_found_error", "code": "resource_not_found", "message": "Not found", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://wealthy-presume.org"}
+        "429":
+          application/json: {"type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Rate limit exceeded", "request_id": "h8fkz6kkzoa446ffve37atys", "doc_url": "https://sizzling-interior.net/"}
 examplesVersion: 1.0.2

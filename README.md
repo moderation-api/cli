@@ -456,6 +456,18 @@ modapi projects list --secret-key "$MODAPI_ORGANIZATION_KEY"
   * [`delete`](docs/modapi_rules_delete.md) - Delete a rule
   * [`fields`](docs/modapi_rules_fields.md) - Get rule fields
   * [`simulate`](docs/modapi_rules_simulate.md) - Simulate rules
+* [`campaigns`](docs/modapi_campaigns.md) - Operations for campaigns
+  * [`list`](docs/modapi_campaigns_list.md) - List campaigns
+  * [`create`](docs/modapi_campaigns_create.md) - Create a campaign
+  * [`retrieve`](docs/modapi_campaigns_retrieve.md) - Get a campaign
+  * [`update`](docs/modapi_campaigns_update.md) - Update a campaign
+  * [`delete`](docs/modapi_campaigns_delete.md) - Delete a campaign
+* [`brands`](docs/modapi_brands.md) - Operations for brands
+  * [`list`](docs/modapi_brands_list.md) - List brands
+  * [`create`](docs/modapi_brands_create.md) - Create a brand
+  * [`retrieve`](docs/modapi_brands_retrieve.md) - Get a brand
+  * [`update`](docs/modapi_brands_update.md) - Update a brand
+  * [`delete`](docs/modapi_brands_delete.md) - Delete a brand
 
 </details>
 <!-- End Commands [operations] -->

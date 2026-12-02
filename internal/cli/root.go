@@ -9,6 +9,8 @@ import (
 	"github.com/moderation-api/cli/internal/cli/actions"
 	"github.com/moderation-api/cli/internal/cli/analytics"
 	"github.com/moderation-api/cli/internal/cli/authors"
+	"github.com/moderation-api/cli/internal/cli/brands"
+	"github.com/moderation-api/cli/internal/cli/campaigns"
 	"github.com/moderation-api/cli/internal/cli/channels"
 	"github.com/moderation-api/cli/internal/cli/content"
 	"github.com/moderation-api/cli/internal/cli/feedback"
@@ -124,6 +126,12 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := rules.InitRulesRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init rules: %w", err)
+	}
+	if err := campaigns.InitCampaignsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init campaigns: %w", err)
+	}
+	if err := brands.InitBrandsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init brands: %w", err)
 	}
 	// Hand-written commands (login, logout, init, doctor); see internal/custom.
 	custom.Register(rootCmd)

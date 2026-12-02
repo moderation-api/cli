@@ -640,9 +640,9 @@ func (e *MetaType) UnmarshalJSON(data []byte) error {
 	}
 }
 
-// CampaignRequest - The messaging campaign (10DLC) that sends this message. Requires the campaign add-on.
+// CampaignRequest - The messaging campaign (10DLC) that sends this message. Requires the campaign add-on. Create the campaign with `POST /campaigns` first, so its messages are checked against its registration from the first message.
 type CampaignRequest struct {
-	// Your ID for the campaign, for example the TCR campaign ID. The campaign is created the first time we see it.
+	// Your ID for the campaign, for example the TCR campaign ID. Create the campaign with `POST /campaigns` before its first message. An unknown ID creates a campaign with no registration.
 	ID string `json:"id"`
 	// Your ID for the brand that owns the campaign, for example the TCR brand ID.
 	BrandID *string `json:"brandId,omitzero"`
@@ -3458,7 +3458,7 @@ type SubmitContentRequestBody struct {
 	ConversationID *string `json:"conversationId,omitzero"`
 	// Any metadata you want to store with the content
 	Metadata map[string]any `json:"metadata,omitzero"`
-	// The messaging campaign (10DLC) that sends this message. Requires the campaign add-on.
+	// The messaging campaign (10DLC) that sends this message. Requires the campaign add-on. Create the campaign with `POST /campaigns` first, so its messages are checked against its registration from the first message.
 	Campaign *CampaignRequest `json:"campaign,omitzero"`
 	// A recommendation from your own client-side flagging (e.g. a banned-IP list or a third-party tool). Feeds the rules engine and can escalate or override the recommended action. Does not change whether our analysis flagged the content.
 	ClientAction *ClientAction `json:"clientAction,omitzero"`
@@ -4700,7 +4700,7 @@ type Cluster struct {
 	ID string `json:"id"`
 	// baseline: what the campaign is expected to send. pending: a new group that no person decided yet. allowed: a person allowed it. rejected: a person rejected it, and its messages are rejected.
 	Status ClusterStatus `json:"status"`
-	// The group does not fit the purpose of the campaign, as registered or learned.
+	// The group does not fit the registered description of the campaign. Always false when the campaign has no registered description.
 	OffPurpose bool `json:"off_purpose"`
 	// How similar the message is to what the campaign is expected to send, from 0 to 1, or null when there is nothing to compare with yet.
 	BaselineSimilarity *float64 `json:"baseline_similarity"`
@@ -4741,7 +4741,7 @@ type CampaignResponse struct {
 	Status CampaignStatus `json:"status"`
 	// The status of the brand, or null when the campaign has none.
 	BrandStatus *BrandStatus `json:"brand_status"`
-	// The campaign signals of the message: off_purpose (the message is in a group that does not fit the purpose of the campaign), sender_missing, sender_similar, sender_mismatch (the sender name), url_not_declared, url_mismatch (the links). They are also the labels of the `campaign` policy in `policies`.
+	// The campaign signals of the message: off_purpose (the message is in a group that does not fit the registered description of the campaign), sender_missing, sender_similar, sender_mismatch (the sender name), url_not_declared, url_mismatch (the links). They are also the labels of the `campaign` policy in `policies`.
 	Signals []Signal `json:"signals"`
 	// The group of similar messages of the campaign that this message is in, or null when it is in none yet.
 	Cluster *Cluster `json:"cluster"`
