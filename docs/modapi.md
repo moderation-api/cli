@@ -41,6 +41,8 @@ modapi [flags]
 * [modapi analytics](modapi_analytics.md)	 - Operations for analytics
 * [modapi auth](modapi_auth.md)	 - Manage authentication credentials
 * [modapi authors](modapi_authors.md)	 - Operations for authors
+* [modapi brands](modapi_brands.md)	 - Operations for brands
+* [modapi campaigns](modapi_campaigns.md)	 - Operations for campaigns
 * [modapi channels](modapi_channels.md)	 - Operations for channels
 * [modapi configure](modapi_configure.md)	 - Configure authentication credentials and preferences
 * [modapi content](modapi_content.md)	 - Operations for content

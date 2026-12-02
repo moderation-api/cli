@@ -21,7 +21,7 @@ modapi content submit [flags]
 ```
   -a, --author-id string            The author of the content.
       --body string                 Request body as JSON (alternative to individual flags). Can also be provided via stdin; @path reads a file, @- reads stdin to EOF. Use --schema to print the exact JSON Schema.
-      --campaign string             The messaging campaign (10DLC) that sends this message. Requires the campaign add-on.
+      --campaign string             The messaging campaign (10DLC) that sends this message. Requires the campaign add-on. Create the campaign with 'POST /campaigns' first, so its messages are checked against its registration from the first message.
       --channel string              Provide a channel ID or key. Will use the project's default channel if not provided.
       --client-action string        A recommendation from your own client-side flagging (e.g. a banned-IP list or a third-party tool). Feeds the rules engine and can escalate or override the recommended action. Does not change whether our analysis flagged the content.
       --content string              JSON value (variants: text: { "text": string }, image: { "url": string, "data": string }, video: { "url": string }, audio: { "url": string }, object: { "data": object })
