@@ -19645,6 +19645,11 @@
               "name": "Block author",
               "value": null,
               "created_at": "2026-05-08T12:38:00.000Z",
+              "moderator": {
+                "id": "user_2abc",
+                "name": "Alex Moderator",
+                "email": "alex@example.com"
+              },
               "author": {
                 "id": "auth_555",
                 "external_id": "user-555",
@@ -19724,6 +19729,17 @@
             ],
             "additionalProperties": false
           },
+          "moderator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicModerator"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The team member who performed the action. Null when no person acted: a rule, or an API call that named no moderator."
+          },
           "author": {
             "description": "The author the action was performed on",
             "$ref": "#/components/schemas/PublicAuthor"
@@ -19735,7 +19751,37 @@
           "name",
           "value",
           "created_at",
+          "moderator",
           "author"
+        ],
+        "additionalProperties": false
+      },
+      "PublicModerator": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "User ID of the team member"
+          },
+          "name": {
+            "description": "Name of the team member",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "description": "Email of the team member",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email"
         ],
         "additionalProperties": false
       },
@@ -19797,6 +19843,11 @@
               "name": "Auto unblock",
               "value": null,
               "created_at": "2026-05-09T12:39:00.000Z",
+              "moderator": {
+                "id": "user_2abc",
+                "name": "Alex Moderator",
+                "email": "alex@example.com"
+              },
               "author": {
                 "id": "auth_555",
                 "external_id": "user-555",
@@ -19884,6 +19935,11 @@
               "name": "Suspend (24h)",
               "value": "24h",
               "created_at": "2026-05-08T12:39:00.000Z",
+              "moderator": {
+                "id": "user_2abc",
+                "name": "Alex Moderator",
+                "email": "alex@example.com"
+              },
               "author": {
                 "id": "auth_555",
                 "external_id": "user-555",
@@ -20134,6 +20190,11 @@
               "name": "Send warning email",
               "value": "violation_notice",
               "created_at": "2026-05-08T12:42:00.000Z",
+              "moderator": {
+                "id": "user_2abc",
+                "name": "Alex Moderator",
+                "email": "alex@example.com"
+              },
               "author": {
                 "id": "auth_555",
                 "external_id": "user-555",
@@ -20163,7 +20224,7 @@
           }
         }
       },
-      "QueueItemCompletedEvent": {
+      "QueueItemNewEvent": {
         "type": "object",
         "properties": {
           "id": {
@@ -20173,9 +20234,9 @@
           },
           "type": {
             "type": "string",
-            "const": "queue_item.resolved",
+            "const": "queue_item.new",
             "description": "The event type.",
-            "example": "queue_item.resolved"
+            "example": "queue_item.new"
           },
           "api_version": {
             "type": "string",
@@ -20211,7 +20272,7 @@
         "additionalProperties": false,
         "example": {
           "id": "evt_clx9f2k0a0001abcd1234",
-          "type": "queue_item.resolved",
+          "type": "queue_item.new",
           "api_version": "v2",
           "created": "2026-05-08T12:34:56.789Z",
           "data": {
@@ -20252,15 +20313,12 @@
                 "first_seen": 1746792000000,
                 "last_seen": 1746792000000,
                 "last_incident": null,
-                "status": "blocked",
+                "status": "enabled",
                 "trust_level": {
-                  "level": -1,
+                  "level": 1,
                   "manual": false
                 },
-                "block": {
-                  "until": null,
-                  "reason": "Repeated spam violations"
-                },
+                "block": null,
                 "risk_evaluation": null,
                 "metrics": {
                   "total_content": 42,
@@ -20296,6 +20354,17 @@
               "id"
             ],
             "additionalProperties": false
+          },
+          "moderator": {
+            "description": "Only on `queue_item.resolved`: the team member who resolved the item. Null when an API call resolved it without a moderator.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicModerator"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -20852,6 +20921,124 @@
         ],
         "additionalProperties": false
       },
+      "QueueItemCompletedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable event ID. Use this to dedupe retries.",
+            "example": "evt_clxxx..."
+          },
+          "type": {
+            "type": "string",
+            "const": "queue_item.resolved",
+            "description": "The event type.",
+            "example": "queue_item.resolved"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "v2",
+            "example": "v2"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "ISO 8601 timestamp of when the event was emitted."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/PublicQueueItemEvent"
+              }
+            },
+            "required": [
+              "object"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "api_version",
+          "created",
+          "data"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "id": "evt_clx9f2k0a0001abcd1234",
+          "type": "queue_item.resolved",
+          "api_version": "v2",
+          "created": "2026-05-08T12:34:56.789Z",
+          "data": {
+            "object": {
+              "item": {
+                "id": "item_xyz789",
+                "flagged": true,
+                "labels": [
+                  {
+                    "label": "classifier/spam",
+                    "score": 0.94,
+                    "flagged": true,
+                    "manual": false
+                  }
+                ],
+                "flagged_fields": [],
+                "language": "en",
+                "content": {
+                  "type": "text",
+                  "text": "Buy crypto now!"
+                },
+                "timestamp": "2026-05-08T12:34:56.789Z",
+                "metadata": null,
+                "client_action": null,
+                "conversation_id": null,
+                "author_id": "user-555",
+                "channel_key": null,
+                "meta_type": "comment"
+              },
+              "author": {
+                "id": "auth_555",
+                "external_id": "user-555",
+                "profile_picture": null,
+                "external_link": null,
+                "name": "Jane Doe",
+                "email": "jane@example.com",
+                "company": null,
+                "first_seen": 1746792000000,
+                "last_seen": 1746792000000,
+                "last_incident": null,
+                "status": "blocked",
+                "trust_level": {
+                  "level": -1,
+                  "manual": false
+                },
+                "block": {
+                  "until": null,
+                  "reason": "Repeated spam violations"
+                },
+                "risk_evaluation": null,
+                "metrics": {
+                  "total_content": 42,
+                  "flagged_content": 7,
+                  "average_sentiment": -0.1
+                },
+                "metadata": {}
+              },
+              "queue": {
+                "id": "que_abc123"
+              },
+              "moderator": {
+                "id": "user_2abc",
+                "name": "Alex Moderator",
+                "email": "alex@example.com"
+              }
+            }
+          }
+        }
+      },
       "QueueItemActionEvent": {
         "type": "object",
         "properties": {
@@ -20910,6 +21097,11 @@
               "name": "Shadow ban",
               "value": "24h",
               "created_at": "2026-05-08T12:36:00.000Z",
+              "moderator": {
+                "id": "user_2abc",
+                "name": "Alex Moderator",
+                "email": "alex@example.com"
+              },
               "queue": {
                 "id": "que_abc123"
               },
@@ -21014,6 +21206,17 @@
             ],
             "additionalProperties": false
           },
+          "moderator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicModerator"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The team member who performed the action. Null when no person acted: a rule, or an API call that named no moderator."
+          },
           "item": {
             "description": "The content item the action was performed on, if any",
             "$ref": "#/components/schemas/PublicQueueItem"
@@ -21028,7 +21231,8 @@
           "key",
           "name",
           "value",
-          "created_at"
+          "created_at",
+          "moderator"
         ],
         "additionalProperties": false
       },
@@ -21090,6 +21294,11 @@
               "name": "Reject",
               "value": "spam",
               "created_at": "2026-05-08T12:34:56.789Z",
+              "moderator": {
+                "id": "user_2abc",
+                "name": "Alex Moderator",
+                "email": "alex@example.com"
+              },
               "queue": {
                 "id": "que_abc123"
               },
@@ -21205,6 +21414,11 @@
               "name": "Allow",
               "value": null,
               "created_at": "2026-05-08T12:35:10.123Z",
+              "moderator": {
+                "id": "user_2abc",
+                "name": "Alex Moderator",
+                "email": "alex@example.com"
+              },
               "queue": {
                 "id": "que_abc123"
               },
@@ -22352,6 +22566,9 @@
             "$ref": "#/components/schemas/AuthorActionEvent"
           },
           {
+            "$ref": "#/components/schemas/QueueItemNewEvent"
+          },
+          {
             "$ref": "#/components/schemas/QueueItemCompletedEvent"
           },
           {
@@ -22400,6 +22617,7 @@
             "author.updated": "#/components/schemas/AuthorUpdatedEvent",
             "author.trust_level_changed": "#/components/schemas/AuthorTrustLevelChangedEvent",
             "author.action": "#/components/schemas/AuthorActionEvent",
+            "queue_item.new": "#/components/schemas/QueueItemNewEvent",
             "queue_item.resolved": "#/components/schemas/QueueItemCompletedEvent",
             "queue_item.action": "#/components/schemas/QueueItemActionEvent",
             "queue_item.rejected": "#/components/schemas/QueueItemRejectedEvent",
@@ -23344,6 +23562,31 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AuthorActionEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledge receipt. Any 2xx status closes the delivery as successful; non-2xx triggers retry with exponential backoff."
+          }
+        }
+      }
+    },
+    "queue_item.new": {
+      "post": {
+        "operationId": "queueItemNew",
+        "summary": "An item was added to the review inbox",
+        "description": "Fired when a moderated item gets the recommendation `review`, which puts it in the project's default review queue (the review inbox). `queue.id` is the ID of that queue. Fires once for each request, after the item is stored. Custom queues with other filters do not fire this event.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueueItemNewEvent"
               }
             }
           }
