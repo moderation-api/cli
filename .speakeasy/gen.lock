@@ -1,12 +1,12 @@
 lockVersion: 2.0.0
 id: f6fec850-ef66-45dd-9a18-cec7cc0801ce
 management:
-  docChecksum: b621bd9bf0d8c7d55fec284e3c0b253e
+  docChecksum: 928045c5265b258936a707354c43c3d4
   docVersion: 1.1.0
   speakeasyVersion: internal
   generationVersion: internal
-  releaseVersion: 0.9.0
-  configChecksum: 0fff5a9e5e6c6cdd418eb3c9c425f6fe
+  releaseVersion: 0.10.0
+  configChecksum: 8159075fc17c860b0efefa681358e8d7
   repoURL: https://github.com/moderation-api/cli
   installationURL: https://github.com/moderation-api/cli
   published: true
@@ -223,7 +223,7 @@ trackedFiles:
   internal/cli/rules/update.go:
     last_write_checksum: sha1:8246eadbb324eaa77906b1918ef983e4d2edfb93
   internal/cli/version.go:
-    last_write_checksum: sha1:511dc0b5d1ae80c2a6ed4500107e68f9412f02da
+    last_write_checksum: sha1:79563f0373f11fb8fb70b716c71f97f7afdfba8f
   internal/cli/webhooks/create.go:
     last_write_checksum: sha1:b6f1cda7c81132e272a16842a62d7e076ff26e5b
   internal/cli/webhooks/delete.go:
@@ -581,7 +581,7 @@ trackedFiles:
   internal/sdk/models/sdkerrors/sdkdefaulterror.go:
     last_write_checksum: sha1:437b3a3eacb54d8648a68f80b3cd38fa5019f006
   internal/sdk/moderationapi.go:
-    last_write_checksum: sha1:2b798dcd47cfa5776a161f6a3ac230af92f803d7
+    last_write_checksum: sha1:a10a8a0b7456097336375e560ea2bbe0aa2f9c6b
   internal/sdk/optionalnullable/optionalnullable.go:
     last_write_checksum: sha1:b828c94c45116e632925027e4e2c211e971e04e2
   internal/sdk/optionalnullable/optionalnullable_test.go:
@@ -649,7 +649,7 @@ trackedFiles:
   internal/usage/bodyschemas.go:
     last_write_checksum: sha1:2b41d70934a0b1024cce4d7e39eab3f4fd51132d
   internal/usage/schema.go:
-    last_write_checksum: sha1:40eef740211f82cd8d3e688bbd7b6d65ef73aba3
+    last_write_checksum: sha1:8b54431a8f48780805d9d0a3d7d10bd2286afd02
   scripts/install.ps1:
     last_write_checksum: sha1:bd3a52c28f647ed881c6e8d72abf2d84216976c9
   scripts/install.sh:
