@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.10.0 (2026-12-14)
+
+Full Changelog: [v0.9.0...v0.10.0](https://github.com/moderation-api/cli/compare/v0.9.0...v0.10.0)
+
+### API changes
+
+- webhook `queue_item.new` added
+- `POST webhook:author.action`: added the new required request property `data/object/moderator`
+- `POST webhook:author.blocked`: added the new required request property `data/object/moderator`
+- `POST webhook:author.suspended`: added the new required request property `data/object/moderator`
+- `POST webhook:author.unblocked`: added the new required request property `data/object/moderator`
+- `POST webhook:queue_item.action`: added the new required request property `data/object/item/severity`
+- `POST webhook:queue_item.action`: added the new required request property `data/object/moderator`
+- `POST webhook:queue_item.allowed`: added the new required request property `data/object/item/severity`
+- `POST webhook:queue_item.allowed`: added the new required request property `data/object/moderator`
+- `POST webhook:queue_item.rejected`: added the new required request property `data/object/item/severity`
+- `POST webhook:queue_item.rejected`: added the new required request property `data/object/moderator`
+- `POST webhook:queue_item.resolved`: added the new optional request property `data/object/moderator`
+- `POST webhook:queue_item.resolved`: added the new required request property `data/object/item/severity`
+
 ## 0.9.0 (2026-12-02)
 
 Full Changelog: [v0.8.0...v0.9.0](https://github.com/moderation-api/cli/compare/v0.8.0...v0.9.0)

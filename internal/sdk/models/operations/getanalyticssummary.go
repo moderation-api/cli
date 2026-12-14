@@ -269,15 +269,15 @@ func (p *PreviousPeriod) GetFlaggedButAllowed() int64 {
 }
 
 type FlagRateSpike struct {
-	// How many times higher the recent flag rate is than the baseline, for example 2.4.
+	// How many times higher the flag rate of the spike day is than the usual rate, for example 2.4.
 	Multiple float64 `json:"multiple"`
-	// The flag rate in the last 2 days.
+	// The flag rate of the spike day: today or yesterday.
 	RecentFlagRate float64 `json:"recentFlagRate"`
-	// The flag rate in the 30 days before that.
+	// The usual flag rate: the median of the 28 days before the spike day.
 	BaselineFlagRate float64 `json:"baselineFlagRate"`
-	// Flagged requests in the last 2 days.
+	// Flagged requests on the spike day.
 	RecentFlagged int64 `json:"recentFlagged"`
-	// Requests in the last 2 days.
+	// Requests on the spike day.
 	RecentRequests int64 `json:"recentRequests"`
 }
 
@@ -328,7 +328,7 @@ type GetAnalyticsSummaryResponseBody struct {
 	PreviousPeriod PreviousPeriod `json:"previousPeriod"`
 	// Items in the default review queue that nobody has reviewed yet, counted as the queue counts them (repeats count once). The queue looks back 30 days, so older items are not included. The range does not change it.
 	PendingReview int64 `json:"pendingReview"`
-	// Set when the flag rate of the last 2 days is at least 2 times the rate of the 30 days before, with at least 50 flagged requests. Null when there is no spike. Always for the full project: the range and channel do not change it.
+	// Set when today or yesterday flagged far more than usual: a flag rate far outside the last 28 days, at least 2 times the usual flagged count for that weekday, and at least 50 flagged requests. Today is checked first. Null when there is no spike. Always for the full project: the range and channel do not change it.
 	FlagRateSpike *FlagRateSpike `json:"flagRateSpike"`
 }
 
