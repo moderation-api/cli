@@ -33,6 +33,8 @@ const (
 	CreateWebhookEventTypeRequestCampaignClusterRejected CreateWebhookEventTypeRequest = "CAMPAIGN_CLUSTER_REJECTED"
 	CreateWebhookEventTypeRequestCampaignNewBrandName    CreateWebhookEventTypeRequest = "CAMPAIGN_NEW_BRAND_NAME"
 	CreateWebhookEventTypeRequestCampaignNewWebsite      CreateWebhookEventTypeRequest = "CAMPAIGN_NEW_WEBSITE"
+	CreateWebhookEventTypeRequestContentRejected         CreateWebhookEventTypeRequest = "CONTENT_REJECTED"
+	CreateWebhookEventTypeRequestContentAllowed          CreateWebhookEventTypeRequest = "CONTENT_ALLOWED"
 )
 
 func (e CreateWebhookEventTypeRequest) ToPointer() *CreateWebhookEventTypeRequest {
@@ -83,6 +85,10 @@ func (e *CreateWebhookEventTypeRequest) UnmarshalJSON(data []byte) error {
 	case "CAMPAIGN_NEW_BRAND_NAME":
 		fallthrough
 	case "CAMPAIGN_NEW_WEBSITE":
+		fallthrough
+	case "CONTENT_REJECTED":
+		fallthrough
+	case "CONTENT_ALLOWED":
 		*e = CreateWebhookEventTypeRequest(v)
 		return nil
 	default:
@@ -172,6 +178,8 @@ const (
 	CreateWebhookEventTypeResponseCampaignClusterRejected CreateWebhookEventTypeResponse = "CAMPAIGN_CLUSTER_REJECTED"
 	CreateWebhookEventTypeResponseCampaignNewBrandName    CreateWebhookEventTypeResponse = "CAMPAIGN_NEW_BRAND_NAME"
 	CreateWebhookEventTypeResponseCampaignNewWebsite      CreateWebhookEventTypeResponse = "CAMPAIGN_NEW_WEBSITE"
+	CreateWebhookEventTypeResponseContentRejected         CreateWebhookEventTypeResponse = "CONTENT_REJECTED"
+	CreateWebhookEventTypeResponseContentAllowed          CreateWebhookEventTypeResponse = "CONTENT_ALLOWED"
 )
 
 func (e CreateWebhookEventTypeResponse) ToPointer() *CreateWebhookEventTypeResponse {
@@ -182,7 +190,7 @@ func (e CreateWebhookEventTypeResponse) ToPointer() *CreateWebhookEventTypeRespo
 func (e *CreateWebhookEventTypeResponse) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "QUEUE_ITEM_NEW", "QUEUE_ITEM_COMPLETED", "QUEUE_ITEM_ACTION", "QUEUE_ITEM_REJECTED", "QUEUE_ITEM_ALLOWED", "AUTHOR_BLOCKED", "AUTHOR_UNBLOCKED", "AUTHOR_SUSPENDED", "AUTHOR_UPDATED", "AUTHOR_TRUST_LEVEL_CHANGED", "AUTHOR_ACTION", "CAMPAIGN_PAUSED", "CAMPAIGN_RESUMED", "BRAND_BLOCKED", "BRAND_ENABLED", "CAMPAIGN_CLUSTER_NEW", "CAMPAIGN_CLUSTER_ALLOWED", "CAMPAIGN_CLUSTER_REJECTED", "CAMPAIGN_NEW_BRAND_NAME", "CAMPAIGN_NEW_WEBSITE":
+		case "QUEUE_ITEM_NEW", "QUEUE_ITEM_COMPLETED", "QUEUE_ITEM_ACTION", "QUEUE_ITEM_REJECTED", "QUEUE_ITEM_ALLOWED", "AUTHOR_BLOCKED", "AUTHOR_UNBLOCKED", "AUTHOR_SUSPENDED", "AUTHOR_UPDATED", "AUTHOR_TRUST_LEVEL_CHANGED", "AUTHOR_ACTION", "CAMPAIGN_PAUSED", "CAMPAIGN_RESUMED", "BRAND_BLOCKED", "BRAND_ENABLED", "CAMPAIGN_CLUSTER_NEW", "CAMPAIGN_CLUSTER_ALLOWED", "CAMPAIGN_CLUSTER_REJECTED", "CAMPAIGN_NEW_BRAND_NAME", "CAMPAIGN_NEW_WEBSITE", "CONTENT_REJECTED", "CONTENT_ALLOWED":
 			return true
 		}
 	}
