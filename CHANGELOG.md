@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.11.0 (2026-12-17)
+
+Full Changelog: [v0.10.0...v0.11.0](https://github.com/moderation-api/cli/compare/v0.10.0...v0.11.0)
+
+### API changes
+
+- `GET /webhooks`: added the new `CONTENT_ALLOWED` enum value to the `data/items/eventTypes/items` response property for the response status `200`
+- `GET /webhooks`: added the new `CONTENT_REJECTED` enum value to the `data/items/eventTypes/items` response property for the response status `200`
+- `POST /webhooks`: added the new `CONTENT_ALLOWED` enum value to the `eventTypes/items` response property for the response status `200`
+- `POST /webhooks`: added the new `CONTENT_REJECTED` enum value to the `eventTypes/items` response property for the response status `200`
+- `GET /webhooks/{id}`: added the new `CONTENT_ALLOWED` enum value to the `eventTypes/items` response property for the response status `200`
+- `GET /webhooks/{id}`: added the new `CONTENT_REJECTED` enum value to the `eventTypes/items` response property for the response status `200`
+- `PUT /webhooks/{id}`: added the new `CONTENT_ALLOWED` enum value to the `eventTypes/items` response property for the response status `200`
+- `PUT /webhooks/{id}`: added the new `CONTENT_REJECTED` enum value to the `eventTypes/items` response property for the response status `200`
+- webhook `content.allowed` added
+- webhook `content.rejected` added
+- `POST /webhooks`: added the new `CONTENT_ALLOWED` enum value to the request property `eventTypes/items`
+- `POST /webhooks`: added the new `CONTENT_REJECTED` enum value to the request property `eventTypes/items`
+- `PUT /webhooks/{id}`: added the new `CONTENT_ALLOWED` enum value to the request property `eventTypes/items`
+- `PUT /webhooks/{id}`: added the new `CONTENT_REJECTED` enum value to the request property `eventTypes/items`
+
 ## 0.10.0 (2026-12-14)
 
 Full Changelog: [v0.9.0...v0.10.0](https://github.com/moderation-api/cli/compare/v0.9.0...v0.10.0)

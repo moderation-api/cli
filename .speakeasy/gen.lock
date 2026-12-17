@@ -1,12 +1,12 @@
 lockVersion: 2.0.0
 id: f6fec850-ef66-45dd-9a18-cec7cc0801ce
 management:
-  docChecksum: d15dc023c109c33b522f16c2e2df8454
+  docChecksum: 22d6bde300e0f176b224a1a7d38c0a7d
   docVersion: 1.1.0
   speakeasyVersion: internal
   generationVersion: internal
-  releaseVersion: 0.10.0
-  configChecksum: 8159075fc17c860b0efefa681358e8d7
+  releaseVersion: 0.11.0
+  configChecksum: f888f8c7cdfe0b26dfaae11a6ca9f05c
   repoURL: https://github.com/moderation-api/cli
   installationURL: https://github.com/moderation-api/cli
   published: true
@@ -223,9 +223,9 @@ trackedFiles:
   internal/cli/rules/update.go:
     last_write_checksum: sha1:8246eadbb324eaa77906b1918ef983e4d2edfb93
   internal/cli/version.go:
-    last_write_checksum: sha1:79563f0373f11fb8fb70b716c71f97f7afdfba8f
+    last_write_checksum: sha1:5e4a310a58f4b70b6a9ad483e05c4dd09e1a17f9
   internal/cli/webhooks/create.go:
-    last_write_checksum: sha1:b6f1cda7c81132e272a16842a62d7e076ff26e5b
+    last_write_checksum: sha1:0590ba6775474d7cd8853d877b57e3faf1f82471
   internal/cli/webhooks/delete.go:
     last_write_checksum: sha1:2a93ca2b2e763cd535ff188b168f2438c815f232
   internal/cli/webhooks/list.go:
@@ -235,7 +235,7 @@ trackedFiles:
   internal/cli/webhooks/root.go:
     last_write_checksum: sha1:3d923279657207b20eef6bf2e719a1a17fef43e6
   internal/cli/webhooks/update.go:
-    last_write_checksum: sha1:19e4ff749084361c86750cd92fee6ea0cbe9fff8
+    last_write_checksum: sha1:dc52100e5451d286acf3b469c5829f25caf27310
   internal/cli/webhooksecret/retrieve.go:
     last_write_checksum: sha1:fbac842c146d216cc1828a2d0b2601928b943ff7
   internal/cli/webhooksecret/root.go:
@@ -419,7 +419,7 @@ trackedFiles:
   internal/sdk/models/operations/createrule.go:
     last_write_checksum: sha1:cc26337521a1c3f67496b4ce5279432a06bfb53a
   internal/sdk/models/operations/createwebhook.go:
-    last_write_checksum: sha1:049f23a4684dfc2114ca1c2cbf93c9d948abf7f9
+    last_write_checksum: sha1:855b684a7d8f0facee70992db76cdf9da9510496
   internal/sdk/models/operations/createwordlist.go:
     last_write_checksum: sha1:be2e69e7b2d511490b09a81d9e66c65007ffe4fd
   internal/sdk/models/operations/deleteaction.go:
@@ -487,7 +487,7 @@ trackedFiles:
   internal/sdk/models/operations/getrulefields.go:
     last_write_checksum: sha1:94d3503038082477a8a801a5ee6e04f2aa03acf4
   internal/sdk/models/operations/getwebhook.go:
-    last_write_checksum: sha1:fbbf53920e09ae2a8dae7a4f9b763591e415ffa5
+    last_write_checksum: sha1:946d2e1a6fde7cf05d46e388ea0ef329e23e4c45
   internal/sdk/models/operations/getwebhooksecret.go:
     last_write_checksum: sha1:939ccaf9d1cc0985cd86c34e1f3465187e2885b2
   internal/sdk/models/operations/getwordlist.go:
@@ -513,7 +513,7 @@ trackedFiles:
   internal/sdk/models/operations/listrules.go:
     last_write_checksum: sha1:95ea1595cf1e81e9fa51307262f24ca50781dd6e
   internal/sdk/models/operations/listwebhooks.go:
-    last_write_checksum: sha1:9faa1f3f77d2d0a8dcb8188ef08673ca3168b704
+    last_write_checksum: sha1:39447ee00b0fadd3b6f9ce7cec1dd19ecb563b35
   internal/sdk/models/operations/listwordlists.go:
     last_write_checksum: sha1:df754a1f944503f21a1189dcd42099a03d37429e
   internal/sdk/models/operations/options.go:
@@ -557,7 +557,7 @@ trackedFiles:
   internal/sdk/models/operations/updaterule.go:
     last_write_checksum: sha1:ae3d7f918cb1c94361e7801089caef71712d03d6
   internal/sdk/models/operations/updatewebhook.go:
-    last_write_checksum: sha1:c0e294ae6fbecc96c43a64d7d2bae8038072da93
+    last_write_checksum: sha1:06234c9c18d7157bb245b740d90ab15428fa632e
   internal/sdk/models/operations/updatewordlist.go:
     last_write_checksum: sha1:5dfe7c726c07c04f510f04763517d16c928d9e8a
   internal/sdk/models/operations/upgradechannelpolicy.go:
@@ -581,7 +581,7 @@ trackedFiles:
   internal/sdk/models/sdkerrors/sdkdefaulterror.go:
     last_write_checksum: sha1:437b3a3eacb54d8648a68f80b3cd38fa5019f006
   internal/sdk/moderationapi.go:
-    last_write_checksum: sha1:a10a8a0b7456097336375e560ea2bbe0aa2f9c6b
+    last_write_checksum: sha1:6680b0a59623b88fc12054e7e643f44f39fa0643
   internal/sdk/optionalnullable/optionalnullable.go:
     last_write_checksum: sha1:b828c94c45116e632925027e4e2c211e971e04e2
   internal/sdk/optionalnullable/optionalnullable_test.go:
@@ -647,9 +647,9 @@ trackedFiles:
   internal/testclient/testclient.go:
     last_write_checksum: sha1:7107e59d336235c44af152c5a61ee3896a7841fa
   internal/usage/bodyschemas.go:
-    last_write_checksum: sha1:2b41d70934a0b1024cce4d7e39eab3f4fd51132d
+    last_write_checksum: sha1:5f8c2c81905c868e78a58ebe39773dc6d3540b82
   internal/usage/schema.go:
-    last_write_checksum: sha1:8b54431a8f48780805d9d0a3d7d10bd2286afd02
+    last_write_checksum: sha1:8ad4da131148cda2409dfb5af1cad4bcf17c660c
   scripts/install.ps1:
     last_write_checksum: sha1:bd3a52c28f647ed881c6e8d72abf2d84216976c9
   scripts/install.sh:
